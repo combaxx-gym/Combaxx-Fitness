@@ -306,6 +306,28 @@
   transform: translateX(3px);
 }
 
+.viewMoreLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 0.45rem;
+  margin-top: 1rem;
+  padding: 0.35rem 0.15rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #ff3333;
+  transition: color 0.2s ease, gap 0.2s ease;
+}
+
+.viewMoreLink:hover {
+  color: #ff5555;
+  gap: 0.65rem;
+}
+
 /* Skeletons */
 .categorySkeleton {
   height: 95px;

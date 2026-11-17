@@ -249,6 +249,10 @@ export default function MegaMenu({ isOpen, onClose, onMouseEnter, onMouseLeave }
                       </Link>
                     ))}
                   </div>
+                  <Link href="/categories" className={styles.viewMoreLink} onClick={onClose}>
+                    View all categories
+                    <span aria-hidden>→</span>
+                  </Link>
                 </div>
 
                 <div className={styles.categoriesSection}>
@@ -285,6 +289,10 @@ export default function MegaMenu({ isOpen, onClose, onMouseEnter, onMouseLeave }
                       </Link>
                     ))}
                   </div>
+                  <Link href="/series" className={styles.viewMoreLink} onClick={onClose}>
+                    View all series
+                    <span aria-hidden>→</span>
+                  </Link>
                 </div>
               </div>
 

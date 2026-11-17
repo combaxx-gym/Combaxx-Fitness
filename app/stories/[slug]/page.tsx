@@ -251,17 +251,6 @@ export default async function StoryDetailPage(props: {
                 ) : (
                   <span className={styles.signatureText}>{personName}</span>
                 )}
-
-                {(story.testimonial?.stat?.value || heroStats[0]) && (
-                  <div className={`${styles.glassCard} ${styles.founderStat}`}>
-                    <span className={styles.glassValue}>
-                      {story.testimonial?.stat?.value || heroStats[0].value}
-                    </span>
-                    <span className={styles.glassLabel}>
-                      {story.testimonial?.stat?.label || heroStats[0].label}
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
           </div>
