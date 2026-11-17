@@ -37,6 +37,8 @@ const isFunctionalTraining = (raw?: string) => {
   )
 }
 
+const LOOP_MS = 500
+
 export default function TechnologySlider({ products = [] }: TechSliderProps) {
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isTransitioning, setIsTransitioning] = useState(true)
@@ -46,6 +48,7 @@ export default function TechnologySlider({ products = [] }: TechSliderProps) {
   const cardRef = useRef<HTMLAnchorElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
   const maskRef = useRef<HTMLDivElement>(null)
+  const wrappingRef = useRef(false)
 
   const categorySlug = "functional-training"
 
@@ -68,20 +71,35 @@ export default function TechnologySlider({ products = [] }: TechSliderProps) {
 
   /* Strict Functional Training only — never fall back to Titan Series / other categories */
   const items = all
+  const count = items.length
 
-  const handleNext = () => setCurrentIndex(prev => prev + 1)
-  const handlePrev = () => {
-    if (currentIndex === 0) {
-      setIsTransitioning(false)
-      setCurrentIndex(items.length)
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => { setIsTransitioning(true); setCurrentIndex(items.length - 1) })
-      })
-    } else {
-      setCurrentIndex(prev => prev - 1)
-    }
+  const handleNext = () => {
+    if (count <= 1 || wrappingRef.current) return
+    setCurrentIndex(prev => (prev >= count ? prev : prev + 1))
   }
-  const handleDotClick = (index: number) => setCurrentIndex(index)
+
+  const handlePrev = () => {
+    if (count <= 1 || wrappingRef.current) return
+    setCurrentIndex(prev => {
+      if (prev > 0) return prev - 1
+      // At first slide: jump to cloned first, then animate to last
+      wrappingRef.current = true
+      setIsTransitioning(false)
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setIsTransitioning(true)
+          setCurrentIndex(count - 1)
+          window.setTimeout(() => { wrappingRef.current = false }, LOOP_MS + 50)
+        })
+      })
+      return count
+    })
+  }
+
+  const handleDotClick = (index: number) => {
+    if (wrappingRef.current || index < 0 || index >= count) return
+    setCurrentIndex(index)
+  }
 
   useEffect(() => {
     const updateWidth = () => {
@@ -119,24 +137,40 @@ export default function TechnologySlider({ products = [] }: TechSliderProps) {
   }, [items])
 
   useEffect(() => {
-    if (items.length === 0) return
-    const interval = setInterval(() => { handleNext() }, 3000)
+    if (count <= 1) return
+    const interval = setInterval(() => {
+      if (wrappingRef.current) return
+      setCurrentIndex(prev => (prev >= count ? prev : prev + 1))
+    }, 3000)
     return () => clearInterval(interval)
-  }, [items.length])
+  }, [count])
 
+  /* After animating into cloned first slide (index === count), snap to real first.
+     Skip when prev-wrap temporarily parks on `count` before moving to count-1. */
   useEffect(() => {
-    if (currentIndex === items.length) {
-      const timer = setTimeout(() => {
+    if (count === 0) return
+    if (currentIndex !== count) return
+
+    const timer = window.setTimeout(() => {
+      // Still parked on clone after animation → forward wrap snap
+      setCurrentIndex(idx => {
+        if (idx !== count) return idx
+        wrappingRef.current = true
         setIsTransitioning(false)
-        setCurrentIndex(0)
-        requestAnimationFrame(() => { requestAnimationFrame(() => { setIsTransitioning(true) }) })
-      }, 500)
-      return () => clearTimeout(timer)
-    }
-  }, [currentIndex, items.length])
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setIsTransitioning(true)
+            wrappingRef.current = false
+          })
+        })
+        return 0
+      })
+    }, LOOP_MS)
+    return () => clearTimeout(timer)
+  }, [currentIndex, count])
 
   const displayProducts = [...items, ...items]
-  const activeDotIndex = items.length ? currentIndex % items.length : 0
+  const activeDotIndex = count ? ((currentIndex % count) + count) % count : 0
 
   if (items.length === 0) {
     return (

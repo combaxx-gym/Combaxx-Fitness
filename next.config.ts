@@ -27,14 +27,24 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/zubair",
+        destination: "/pricing-dashboard",
+        permanent: true,
+      },
+      {
+        source: "/zubair/:path*",
+        destination: "/pricing-dashboard/:path*",
+        permanent: true,
+      },
+      {
         source: "/Zubair",
-        destination: "/zubair",
-        permanent: false,
+        destination: "/pricing-dashboard",
+        permanent: true,
       },
       {
         source: "/Zubair/:path*",
-        destination: "/zubair/:path*",
-        permanent: false,
+        destination: "/pricing-dashboard/:path*",
+        permanent: true,
       },
     ];
   },

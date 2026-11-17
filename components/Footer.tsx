@@ -124,6 +124,8 @@ export default async function Footer() {
               <h5 className={styles.linkColTitle}>Explore</h5>
               <ul className={styles.linkList}>
                 <li><Link href="/shop" className={styles.linkItem}>Products</Link></li>
+                <li><Link href="/categories" className={styles.linkItem}>Categories</Link></li>
+                <li><Link href="/series" className={styles.linkItem}>Series</Link></li>
                 <li><Link href="/material-engineering" className={styles.linkItem}>Material & Engineering</Link></li>
                 <li><Link href="/stories" className={styles.linkItem}>Stories</Link></li>
                 <li><Link href="/blog" className={styles.linkItem}>Blog</Link></li>

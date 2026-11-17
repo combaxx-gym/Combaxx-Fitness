@@ -1,8 +1,9 @@
 import Link from "next/link"
+import Image from "next/image"
 import type { Metadata } from "next"
 import {
   Shield, Award, Factory, Target, Users, CheckCircle2,
-  Gauge, Wrench, ArrowRight, Phone
+  Gauge, Wrench,
 } from "lucide-react"
 import styles from "@/styles/pages/about.module.css"
 import CTA from "@/components/CTA"
@@ -235,14 +236,25 @@ export default function AboutPage() {
       <section className={styles.introSection}>
         <div className={styles.container}>
           <div className={styles.introGrid}>
-            <div className={styles.introLeft}>
+            <figure className={styles.introMedia}>
+              <Image
+                src="/images/about-facility-2.webp"
+                alt="Combaxx team fabricating commercial gym equipment on the production floor"
+                fill
+                className={styles.introMediaImg}
+                sizes="(max-width: 1023px) 100vw, 48vw"
+              />
+            </figure>
+
+            <div className={styles.introHead}>
               <span className={styles.sectionBadge}>Who We Are</span>
               <h2 className={styles.introTitle}>
-                Built by<br />Athletes,<br />Trusted by<br />Facilities.
+                Built by Athletes,<br />
+                Trusted by Facilities.
               </h2>
             </div>
 
-            <div className={styles.introRight}>
+            <div className={styles.introText}>
               <p className={styles.introLead}>
                 Combaxx Fitness is a global manufacturer of premium commercial
                 fitness equipment headquartered in Asia with distribution across
@@ -267,6 +279,76 @@ export default function AboutPage() {
                 experience — Combaxx Fitness is built for you.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── OUR FACILITY ── */}
+      <section className={styles.facilitySection}>
+        <div className={styles.container}>
+          <div className={styles.sectionHead}>
+            <span className={styles.sectionBadge}>Our Facility</span>
+            <h2 className={styles.sectionTitle}>Where Combaxx<br />Equipment Is Built.</h2>
+          </div>
+
+          <div className={styles.facilityTrio}>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-1.webp"
+                alt="Combaxx Fitness manufacturing floor with CNC machinery and production workstations"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-2.webp"
+                alt="Technician fabricating steel frames on the Combaxx production floor"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-3.webp"
+                alt="Combaxx workshop with precision machining stations and active production team"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
+          </div>
+
+          <div className={styles.facilityTrio}>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-5.webp"
+                alt="Raw steel materials and fabrication stock inside the Combaxx production facility"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-4.webp"
+                alt="Combaxx showroom and warehouse with commercial benches and strength equipment"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
+            <figure className={styles.facilityShot}>
+              <Image
+                src="/images/about-facility-6.webp"
+                alt="Combaxx functional training storage rig installed in a commercial gym"
+                fill
+                className={styles.facilityImg}
+                sizes="(max-width: 1023px) 100vw, 33vw"
+              />
+            </figure>
           </div>
         </div>
       </section>
@@ -373,25 +455,17 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className={styles.whyRight} aria-hidden>
-              <div className={styles.whyVisual}>
-                <div className={styles.whyVisualInner}>
-                  <div className={styles.whyVisualBig}>
-                    Built for<br />
-                    <span>Commercial</span><br />
-                    Performance.
-                  </div>
-                  <div className={styles.whyVisualText}>
-                    SERIES LINEUP
-                  </div>
-                  <div className={styles.whyVisualStrip}>
-                    <span className={styles.whyVisualTag}>Titan</span>
-                    <span className={styles.whyVisualTag}>Ironcore</span>
-                    <span className={styles.whyVisualTag}>Precision</span>
-                    <span className={styles.whyVisualTag}>Strata</span>
-                    <span className={styles.whyVisualTag}>Anchor</span>
-                  </div>
-                </div>
+            <div className={styles.whyRight}>
+              <Image
+                src="/images/about-facility-3.webp"
+                alt="Combaxx commercial manufacturing facility in operation"
+                fill
+                className={styles.whyFacilityImg}
+                sizes="(max-width: 1023px) 100vw, 40vw"
+              />
+              <div className={styles.whyFacilityOverlay}>
+                <p className={styles.whyFacilityLabel}>In-House Production</p>
+                <p className={styles.whyFacilityCopy}>Precision machining. Commercial-grade builds.</p>
               </div>
             </div>
           </div>

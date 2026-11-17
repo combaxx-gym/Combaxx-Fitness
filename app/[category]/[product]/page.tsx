@@ -1,7 +1,7 @@
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import Link from 'next/link'
-import { redirect, notFound } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { SanityImageSource } from '@sanity/image-url'
 
@@ -166,15 +166,22 @@ async function getApprovedReviews(productId: string): Promise<Review[]> {
 ───────────────────────────────────────── */
 
 export async function generateMetadata(props: { params: Promise<{ category: string; product: string }> }): Promise<Metadata> {
-  const { product: prodSlug } = await props.params
+  const { category, product: prodSlug } = await props.params
   const product = await getProduct(prodSlug)
   if (!product) return { title: 'Product Not Found' }
 
   const imageUrl = product.image ? urlFor(product.image).width(1200).height(630).url() : undefined
+  const canonicalCat =
+    product.category?.slug?.current ||
+    product.categories?.[0]?.slug?.current ||
+    category
 
   return {
     title: `${product.name} | Commercial Gym Equipment`,
     description: product.description?.slice(0, 160) ?? `Premium commercial ${product.name} for gyms and fitness facilities.`,
+    alternates: {
+      canonical: `/${canonicalCat}/${product.slug.current}`,
+    },
     openGraph: {
       title: product.name,
       description: product.description?.slice(0, 160),
@@ -194,16 +201,22 @@ export default async function ProductPage(
   const product = await getProduct(prodSlug)
   if (!product) notFound()
 
+  const linkedCategories = [
+    product.category,
+    ...(product.categories || []),
+  ].filter(Boolean) as Array<{ name?: string; slug?: { current?: string } }>
+
+  const matchedFromUrl = linkedCategories.find(c => c.slug?.current === category)
   const primaryCatSlug =
+    matchedFromUrl?.slug?.current ||
     product.category?.slug?.current ||
     product.categories?.[0]?.slug?.current ||
-    null
+    category
 
-  if (primaryCatSlug && primaryCatSlug !== category) {
-    redirect(`/${primaryCatSlug}/${product.slug.current}`)
-  }
-
-  const categoryName = product.category?.name || product.categories?.[0]?.name
+  const categoryName =
+    matchedFromUrl?.name ||
+    product.category?.name ||
+    product.categories?.[0]?.name
   const relatedProducts = await getRelatedProducts(product._id, primaryCatSlug || undefined)
   const reviews = await getApprovedReviews(product._id)
 

@@ -141,26 +141,33 @@ export default function ProductsCarousel({ products, heading }: ProductsCarousel
     })
   }, [activeCat])
 
+  const wrappingRef = useRef(false)
+  const LOOP_MS = 550
+
   const handlePrev = () => {
-    if (items.length === 0) return
-    if (currentIndex === 0) {
+    if (items.length <= 1 || wrappingRef.current) return
+    setCurrentIndex(prev => {
+      if (prev > 0) return prev - 1
+      wrappingRef.current = true
       setIsTransitioning(false)
-      setCurrentIndex(items.length)
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setIsTransitioning(true)
           setCurrentIndex(items.length - 1)
+          window.setTimeout(() => { wrappingRef.current = false }, LOOP_MS + 50)
         })
       })
-    } else {
-      setCurrentIndex(prev => prev - 1)
-    }
+      return items.length
+    })
   }
   const handleNext = () => {
-    if (items.length === 0) return
-    setCurrentIndex(prev => prev + 1)
+    if (items.length <= 1 || wrappingRef.current) return
+    setCurrentIndex(prev => (prev >= items.length ? prev : prev + 1))
   }
-  const handleDotClick = (index: number) => setCurrentIndex(index)
+  const handleDotClick = (index: number) => {
+    if (wrappingRef.current || index < 0 || index >= items.length) return
+    setCurrentIndex(index)
+  }
 
   /* Swipe handlers */
   const handleTouchStart = (e: React.TouchEvent) => setTouchStart(e.targetTouches[0].clientX)
@@ -213,40 +220,52 @@ export default function ProductsCarousel({ products, heading }: ProductsCarousel
     }
   }, [items, activeCat])
 
-  /* Auto-advance (paused briefly when user changes cat to avoid jump) */
+  /* Auto-advance — never step past the clone seam */
   useEffect(() => {
     if (items.length <= 1) return
-    const interval = setInterval(() => { handleNext() }, 4000)
+    const n = items.length
+    const interval = setInterval(() => {
+      if (wrappingRef.current) return
+      setCurrentIndex(prev => (prev >= n ? prev : prev + 1))
+    }, 4000)
     return () => clearInterval(interval)
   }, [items.length, activeCat])
 
-  /* Seamless loop: after the duplicated tail slide, snap back silently */
+  /* Seamless loop: after the duplicated first slide, snap back silently */
   useEffect(() => {
     if (items.length === 0) return
-    if (currentIndex === items.length) {
-      const timer = setTimeout(() => {
+    if (currentIndex !== items.length) return
+
+    const n = items.length
+    const timer = window.setTimeout(() => {
+      setCurrentIndex(idx => {
+        if (idx !== n) return idx
+        wrappingRef.current = true
         setIsTransitioning(false)
-        setCurrentIndex(0)
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => { setIsTransitioning(true) })
+          requestAnimationFrame(() => {
+            setIsTransitioning(true)
+            wrappingRef.current = false
+          })
         })
-      }, 500)
-      return () => clearTimeout(timer)
-    }
+        return 0
+      })
+    }, LOOP_MS)
+    return () => clearTimeout(timer)
   }, [currentIndex, items.length])
 
-  /* Seamless loop: before-first slide on prev() handled above */
-  useEffect(() => {
-    if (items.length === 0) return
-    if (currentIndex === -1) {
-      setIsTransitioning(false)
-      setCurrentIndex(items.length - 1)
-      requestAnimationFrame(() => { requestAnimationFrame(() => { setIsTransitioning(true) }) })
-    }
-  }, [currentIndex, items.length])
+  /* Prefer tab/canonical route slug so links don't bounce via product-page redirects */
+  const CAT_ROUTE_SLUG: Record<CatKey, string> = {
+    "rigs-racks": "rigs-and-racks",
+    "storage-systems": "storage-systems",
+    "functional-training": "functional-training",
+    "barbells": "barbells",
+    "benches": "benches",
+  }
 
-  /* URL helpers */
   const getCatSlug = (p: ProductsCarouselProduct): string => {
+    const matched = catKeyOf(p)
+    if (matched) return CAT_ROUTE_SLUG[matched]
     const slug = p.category?.slug?.current || p.categories?.find(c => !!c?.slug?.current)?.slug?.current || ""
     return slug || toSlug(p.category?.name || p.categories?.[0]?.name || "products")
   }
