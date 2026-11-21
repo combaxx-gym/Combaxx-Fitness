@@ -295,8 +295,6 @@ export default function Header() {
                 <span className={`${styles.chevron} ${isMegaOpen ? styles.chevronOpen : ""}`}>▾</span>
               </Link>
             </div>
-            <Link href="/categories" className={styles.navLink}>Categories</Link>
-            <Link href="/series" className={styles.navLink}>Series</Link>
             <Link href="/material-engineering" className={styles.navLink}>Material & Engineering</Link>
             <Link href="/stories" className={styles.navLink}>Stories</Link>
           </nav>
