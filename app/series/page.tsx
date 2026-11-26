@@ -8,7 +8,7 @@ import CTA from '@/components/CTA'
 import styles from '@/styles/pages/categories.module.css'
 
 export const metadata: Metadata = {
-  title: 'Series | Combaxx Fitness',
+  title: 'Series',
   description:
     'Browse all Combaxx equipment series — Anchor, Axis, Functional, Ironcore, Precision, Pulse, Strata, Titan and more.',
 }
@@ -19,7 +19,9 @@ type SeriesCard = {
   _id: string
   name: string
   slug: string
+  tagline: string | null
   imageUrl: string | null
+  productCount: number
 }
 
 const isSeriesCategory = (name: string) => /series/i.test(name)
@@ -31,14 +33,20 @@ async function getSeries(): Promise<SeriesCard[]> {
         _id: string
         name?: string
         slug?: { current?: string }
+        tagline?: string | null
         image?: SanityImageSource | null
+        productCount?: number
       }>
     >(
       `*[_type == "category" && defined(slug.current) && defined(name)] | order(name asc) {
         _id,
         name,
         slug,
-        image
+        tagline,
+        image,
+        "productCount": count(*[_type in ["product", "products"] && (
+          references(^._id) || _id in coalesce(^.products[]._ref, [])
+        )])
       }`
     )
 
@@ -47,7 +55,7 @@ async function getSeries(): Promise<SeriesCard[]> {
       .map(c => {
         let imageUrl: string | null = null
         try {
-          if (c.image) imageUrl = urlFor(c.image).width(900).height(700).url()
+          if (c.image) imageUrl = urlFor(c.image).url()
         } catch {
           imageUrl = null
         }
@@ -55,7 +63,9 @@ async function getSeries(): Promise<SeriesCard[]> {
           _id: c._id,
           name: c.name!,
           slug: c.slug!.current!,
+          tagline: c.tagline?.trim() || null,
           imageUrl,
+          productCount: Math.max(0, c.productCount || 0),
         }
       })
   } catch (err) {
@@ -89,36 +99,54 @@ export default async function SeriesPage() {
         <div className={styles.container}>
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle}>All Series</h2>
-            <p className={styles.count}>
-              {series.length} series
-            </p>
+            <p className={styles.count}>{series.length} series</p>
           </div>
 
           {series.length === 0 ? (
             <p className={styles.empty}>No series found.</p>
           ) : (
             <div className={styles.grid}>
-              {series.map(item => (
+              {series.map((item, index) => (
                 <Link
                   key={item._id}
                   href={`/${item.slug}`}
                   className={styles.card}
                 >
-                  {item.imageUrl ? (
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.name}
-                      fill
-                      className={styles.cardImg}
-                      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className={styles.cardFallback} aria-hidden />
-                  )}
-                  <div className={styles.cardOverlay}>
+                  <span className={styles.cardAccent} aria-hidden />
+                  <div className={styles.cardMedia}>
+                    {item.imageUrl ? (
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.name}
+                        fill
+                        className={styles.cardImg}
+                        sizes="(max-width: 639px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className={styles.cardFallback} aria-hidden />
+                    )}
+                    <div className={styles.cardShade} aria-hidden />
+                  </div>
+                  <div className={styles.cardBody}>
+                    <div className={styles.cardMeta}>
+                      <span className={styles.cardIndex}>
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {item.productCount > 0 && (
+                        <span className={styles.cardCount}>
+                          {item.productCount} product{item.productCount === 1 ? '' : 's'}
+                        </span>
+                      )}
+                    </div>
                     <h3 className={styles.cardName}>{item.name}</h3>
-                    <span className={styles.cardArrow} aria-hidden>→</span>
+                    {item.tagline && (
+                      <p className={styles.cardTagline}>{item.tagline}</p>
+                    )}
+                    <span className={styles.cardCta}>
+                      Explore
+                      <span className={styles.cardArrow} aria-hidden>→</span>
+                    </span>
                   </div>
                 </Link>
               ))}
