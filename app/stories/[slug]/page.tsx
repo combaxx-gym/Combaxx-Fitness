@@ -7,6 +7,9 @@ import type { StoryDetail, StoryHeroStat, StoryProductItem } from '@/types/story
 import { buildPageMetadata } from '@/lib/seo'
 import styles from '@/styles/pages/story.module.css'
 
+/** Keep CMS edits fresh on production without waiting for a full redeploy */
+export const revalidate = 60
+
 const STORY_FIELDS = `
   _id,
   title,
@@ -39,7 +42,8 @@ async function getStory(slug: string): Promise<StoryDetail | null> {
   try {
     const result = await client.fetch(
       `*[_type == "story" && slug.current == $slug][0]{ ${STORY_FIELDS} }`,
-      { slug }
+      { slug },
+      { next: { revalidate: 60 } }
     )
     return (result as StoryDetail) || null
   } catch (e) {

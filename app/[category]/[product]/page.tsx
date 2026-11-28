@@ -28,6 +28,9 @@ import { buildPageMetadata, type SeoFields } from '@/lib/seo'
 
 import styles from '@/styles/pages/product.module.css'
 
+/** Sanity CMS edits should appear on production without a full redeploy */
+export const revalidate = 60
+
 /* ─────────────────────────────────────────
    Types
 ───────────────────────────────────────── */

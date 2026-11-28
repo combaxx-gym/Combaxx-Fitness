@@ -8,6 +8,8 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { StoryArchiveItem } from '@/types/story'
 
+export const revalidate = 60
+
 export const metadata: Metadata = {
   title: 'Stories | Commercial Gym Equipment',
   description: 'Real stories from the facilities, athletes, and communities we equip. Inspiring transformations, world-class builds, and the people behind them.',
