@@ -236,32 +236,38 @@ export default async function ProductPage(
   ])
   if (!product) notFound()
 
+  const toTrustBadges = (
+    list?: Array<{ label?: string; sublabel?: string; icon?: string }> | null
+  ): TrustBadgeItem[] =>
+    (list || [])
+      .filter(b => Boolean(b?.label))
+      .map(b => ({
+        label: b.label as string,
+        sublabel: b.sublabel ?? null,
+        icon: b.icon ?? null,
+      }))
+
+  const toInfoCards = (
+    list?: Array<{ title?: string; icon?: string; items?: string[] }> | null
+  ): InfoCardItem[] =>
+    (list || [])
+      .filter(c => Boolean(c?.title))
+      .map(c => ({
+        title: c.title as string,
+        icon: c.icon ?? null,
+        items: (c.items || []).filter((item): item is string => Boolean(item)),
+      }))
+
   const trustBadges = resolveTrustBadges({
     hide: product.hideTrustBadges,
-    productBadges: (product.trustBadges || [])
-      .filter((b): b is TrustBadgeItem => Boolean(b?.label))
-      .map(b => ({ label: b.label!, sublabel: b.sublabel, icon: b.icon })),
-    globalBadges: (defaults?.trustBadges || [])
-      .filter((b): b is TrustBadgeItem => Boolean(b?.label))
-      .map(b => ({ label: b.label!, sublabel: b.sublabel, icon: b.icon })),
+    productBadges: toTrustBadges(product.trustBadges),
+    globalBadges: toTrustBadges(defaults?.trustBadges),
   })
 
   const infoCards = resolveInfoCards({
     hide: product.hideInfoCards,
-    productCards: (product.infoCards || [])
-      .filter((c): c is InfoCardItem => Boolean(c?.title))
-      .map(c => ({
-        title: c.title!,
-        icon: c.icon,
-        items: (c.items || []).filter(Boolean) as string[],
-      })),
-    globalCards: (defaults?.infoCards || [])
-      .filter((c): c is InfoCardItem => Boolean(c?.title))
-      .map(c => ({
-        title: c.title!,
-        icon: c.icon,
-        items: (c.items || []).filter(Boolean) as string[],
-      })),
+    productCards: toInfoCards(product.infoCards),
+    globalCards: toInfoCards(defaults?.infoCards),
     installationText: product.installation,
     warrantyText: product.warranty,
   })
