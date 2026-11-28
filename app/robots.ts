@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
           '/sign-in',
           '/sign-up',
           '/profile',
+          '/*?*__clerk_handshake=',
+          '/*?*__clerk_db_jwt=',
         ],
       },
     ],

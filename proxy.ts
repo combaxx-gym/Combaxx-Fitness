@@ -4,25 +4,50 @@ import type { NextFetchEvent, NextRequest } from "next/server"
 
 const clerkHandler = clerkMiddleware()
 
-/** Truncated / junk handshake tokens crash Clerk and look like “pages” to SEO crawlers. */
+/** Search crawlers must never enter Clerk handshake (causes fake ?__clerk_handshake= URLs + 307s). */
+function isSearchCrawler(ua: string | null): boolean {
+  if (!ua) return false
+  return /googlebot|google-inspectiontool|bingbot|slurp|duckduckbot|baiduspider|yandexbot|applebot|facebookexternalhit|twitterbot|linkedinbot|semrushbot|ahrefsbot|dotbot|rogerbot|mj12bot|petalbot|bytespider/i.test(
+    ua
+  )
+}
+
+function stripClerkParams(url: URL) {
+  url.searchParams.delete("__clerk_handshake")
+  url.searchParams.delete("__clerk_help")
+  url.searchParams.delete("__clerk_db_jwt")
+  return url
+}
+
+/** Truncated / junk handshake tokens crash Clerk and look like “pages” to SEO tools. */
 function isBrokenClerkHandshake(token: string | null): boolean {
   if (!token) return false
-  // Valid JWT has 3 base64 segments
   if (token.split(".").length < 3) return true
-  // Absurdly short payloads are never real handshakes
   if (token.length < 40) return true
   return false
 }
 
 export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  const ua = req.headers.get("user-agent")
   const handshake = req.nextUrl.searchParams.get("__clerk_handshake")
 
+  // Crawlers: never run Clerk auth/handshake — always serve the clean page as 200
+  if (isSearchCrawler(ua)) {
+    if (handshake) {
+      const clean = stripClerkParams(req.nextUrl.clone())
+      const res = NextResponse.redirect(clean, 302)
+      res.headers.set("X-Robots-Tag", "noindex, follow")
+      return res
+    }
+    return NextResponse.next()
+  }
+
+  // Broken handshake tokens → clean URL (no 500 / no fake “page”)
   if (isBrokenClerkHandshake(handshake)) {
-    const url = req.nextUrl.clone()
-    url.searchParams.delete("__clerk_handshake")
-    url.searchParams.delete("__clerk_help")
-    url.searchParams.delete("__clerk_db_jwt")
-    return NextResponse.redirect(url, 302)
+    const clean = stripClerkParams(req.nextUrl.clone())
+    const res = NextResponse.redirect(clean, 302)
+    res.headers.set("X-Robots-Tag", "noindex, follow")
+    return res
   }
 
   return clerkHandler(req, event)
