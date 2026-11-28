@@ -152,6 +152,14 @@
   margin: 0 0 2rem;
 }
 
+.descriptionPara {
+  margin: 0 0 1rem;
+}
+
+.descriptionPara:last-child {
+  margin-bottom: 0;
+}
+
 /* ── Key Features ── */
 .featuresBlock {
   margin-bottom: 2.5rem;

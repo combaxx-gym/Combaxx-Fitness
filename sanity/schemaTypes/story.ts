@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { seoField } from './seo'
 
 export const story = defineType({
   name: 'story',
@@ -188,15 +189,17 @@ export const story = defineType({
     }),
     defineField({
       name: 'seoTitle',
-      title: 'SEO Title',
+      title: 'SEO Title (Legacy)',
       type: 'string',
+      hidden: true,
     }),
     defineField({
       name: 'seoDescription',
-      title: 'SEO Description',
+      title: 'SEO Description (Legacy)',
       type: 'text',
-      rows: 2,
+      hidden: true,
     }),
+    seoField,
   ],
   preview: {
     select: {

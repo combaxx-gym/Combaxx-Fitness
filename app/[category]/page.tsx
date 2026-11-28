@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import type { SanityImageSource } from '@sanity/image-url'
 import CategoryFaqAccordion from '@/components/CategoryFaqAccordion'
 import CTA from '@/components/CTA'
+import { buildPageMetadata, type SeoFields } from '@/lib/seo'
 import styles from '@/styles/pages/category.module.css'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -20,6 +21,7 @@ interface Category {
   description?: string
   faqs?: Array<{ question: string; answer: string }>
   products?: Array<Product>
+  seo?: SeoFields
 }
 
 interface Product {
@@ -40,6 +42,10 @@ async function getCategoryData(slug: string) {
     `*[_type == "category" && slug.current == $slug][0]{
       _id, name, slug, image, heroImage, tagline, description,
       faqs[]{question, answer},
+      seo{
+        metaTitle, metaDescription, ogTitle, ogDescription,
+        ogImage, keywords, canonicalPath, noIndex
+      },
       products[]->{
         _id, name, title, slug, image, description,
         category->{name, slug},
@@ -79,10 +85,15 @@ export async function generateMetadata(
   const { category: slug } = await props.params
   const { cat } = await getCategoryData(slug)
   const name = cat?.name || slug.replace(/-/g, ' ')
-  return {
-    title: `${name} | Commercial Gym Equipment`,
-    description: cat?.description?.slice(0, 160) ?? `Explore premium commercial ${name} for professional gyms and fitness facilities.`,
-  }
+  return buildPageMetadata({
+    seo: cat?.seo,
+    fallbackTitle: `${name} | Commercial Gym Equipment`,
+    fallbackDescription:
+      cat?.description?.slice(0, 160) ??
+      `Explore premium commercial ${name} for professional gyms and fitness facilities.`,
+    fallbackImage: cat?.heroImage || cat?.image,
+    defaultCanonical: `/${slug}`,
+  })
 }
 
 // ─── Static features ──────────────────────────────────────────────────────────

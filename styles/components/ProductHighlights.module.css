@@ -1,0 +1,379 @@
+/* ============================================
+   PRODUCT HIGHLIGHTS — Features + Specs
+   ============================================ */
+
+.section {
+  padding: 5rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding: var(--section-pad-y-mobile, 3rem) 0;
+  }
+}
+
+.header {
+  margin-bottom: 2.25rem;
+  max-width: 36rem;
+}
+
+.badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ff3333;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin: 0 0 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .title {
+    font-size: 2.5rem;
+  }
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #9ca3af;
+}
+
+/* ── Shell ── */
+.shell {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 55%, rgba(0, 0, 0, 0.2) 100%);
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.tabs[data-count='1'] {
+  grid-template-columns: 1fr;
+}
+
+.tab {
+  position: relative;
+  padding: 1.2rem 1rem;
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  color: #9ca3af;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.tab:last-child {
+  border-right: none;
+}
+
+.tab:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tabActive {
+  color: #fff;
+  background: rgba(255, 51, 51, 0.08);
+}
+
+.tabActive::after {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: #ff3333;
+}
+
+.tabLabel,
+.tabLabelShort {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tabLabelShort {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .tab {
+    padding: 1.05rem 0.7rem;
+  }
+
+  .tabLabel {
+    display: none;
+  }
+
+  .tabLabelShort {
+    display: block;
+    letter-spacing: 0.12em;
+    font-size: 0.7rem;
+  }
+
+  .tabActive::after {
+    left: 18%;
+    right: 18%;
+  }
+}
+
+/* ── Panel ── */
+.panelWrap {
+  min-height: 16rem;
+}
+
+.panel {
+  padding: 2rem 2rem 2.25rem;
+}
+
+@media (max-width: 767px) {
+  .panel {
+    padding: 1.5rem 1.15rem 1.75rem;
+  }
+}
+
+.featuresLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+}
+
+.block + .block {
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.panelHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  margin-bottom: 1.4rem;
+}
+
+.panelIcon {
+  width: 1.35rem;
+  height: 1.35rem;
+  color: #ff3333;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.panelHint {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #9ca3af;
+  line-height: 1.45;
+}
+
+/* ── Key Features ── */
+.featureList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 768px) {
+  .featureList {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.featureItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 0.95rem;
+  color: #e5e7eb;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.featureItem:hover {
+  border-color: rgba(255, 51, 51, 0.3);
+  background: rgba(255, 51, 51, 0.04);
+  transform: translateY(-1px);
+}
+
+.checkIcon {
+  width: 1.15rem;
+  height: 1.15rem;
+  color: #ff3333;
+  flex-shrink: 0;
+  margin-top: 0.12rem;
+}
+
+/* ── Best For tags ── */
+.tagGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .tagGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tag {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.tag:hover {
+  border-color: rgba(255, 51, 51, 0.35);
+  background: rgba(255, 51, 51, 0.04);
+  transform: translateY(-1px);
+}
+
+.tagIndex {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.35rem;
+  border-radius: 8px;
+  background: rgba(255, 51, 51, 0.12);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #ff3333;
+  flex-shrink: 0;
+}
+
+.tagText {
+  font-size: 0.95rem;
+  color: #e5e7eb;
+  line-height: 1.4;
+}
+
+/* ── Specs table ── */
+.dimTable {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.dimHead,
+.dimRow {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.dimTable[data-cols='2'] .dimHead,
+.dimTable[data-cols='2'] .dimRow {
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.dimHead {
+  background: rgba(255, 255, 255, 0.03);
+  padding-top: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.dimRow:last-child {
+  border-bottom: none;
+}
+
+.dimHead span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.dimName {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.dimInches,
+.dimCm {
+  font-size: 0.95rem;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639px) {
+  .dimHead,
+  .dimRow {
+    grid-template-columns: 1fr 0.85fr 1fr;
+    gap: 0.5rem;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .dimTable[data-cols='2'] .dimHead,
+  .dimTable[data-cols='2'] .dimRow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dimHead span {
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .dimName,
+  .dimInches,
+  .dimCm {
+    font-size: 0.85rem;
+  }
+}

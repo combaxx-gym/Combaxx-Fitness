@@ -24,9 +24,21 @@ export interface BlogPostArchive {
   coverImage: SanityImage
 }
 
+export type SeoFields = {
+  metaTitle?: string
+  metaDescription?: string
+  ogTitle?: string
+  ogDescription?: string
+  ogImage?: SanityImage
+  keywords?: string[]
+  canonicalPath?: string
+  noIndex?: boolean
+}
+
 export interface BlogPostDetail extends BlogPostArchive {
   authorPhoto?: SanityImage
   content?: PortableTextBlock[]
+  seo?: SeoFields
   seoTitle?: string
   seoDescription?: string
 }

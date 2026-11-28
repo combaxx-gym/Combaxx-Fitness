@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { seoField } from './seo'
 
 export const post = defineType({
   name: 'post',
@@ -146,17 +147,17 @@ export const post = defineType({
     }),
     defineField({
       name: 'seoTitle',
-      title: 'SEO Title',
+      title: 'SEO Title (Legacy)',
       type: 'string',
-      validation: (Rule) => Rule.max(70).warning('SEO title best ~50-60 chars'),
+      hidden: true,
     }),
     defineField({
       name: 'seoDescription',
-      title: 'SEO Meta Description',
+      title: 'SEO Meta Description (Legacy)',
       type: 'text',
-      rows: 2,
-      validation: (Rule) => Rule.max(170).warning('Best ~150-160 chars'),
+      hidden: true,
     }),
+    seoField,
   ],
   preview: {
     select: {

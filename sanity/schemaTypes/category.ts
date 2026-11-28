@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { seoField } from './seo'
 
 export const category = defineType({
   name: 'category',
@@ -67,5 +68,6 @@ export const category = defineType({
       description: 'Select products that belong to this category',
       of: [{ type: 'reference', to: [{ type: 'product' }] }],
     }),
+    seoField,
   ],
 })

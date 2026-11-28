@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { seoField } from './seo'
 
 export const product = defineType({
   name: 'product',
@@ -65,36 +66,32 @@ export const product = defineType({
       type: 'text',
     }),
     defineField({
-      name: 'features',
-      title: 'Key Features (Short List)',
+      name: 'bestFor',
+      title: 'Best For',
       type: 'array',
       of: [{ type: 'string' }],
-      description: 'Bullet-point features shown in the hero section (max 6)',
+      description: 'Same style as Key Features — add short lines, e.g. Commercial gyms, CrossFit boxes, Personal training studios',
+    }),
+    defineField({
+      name: 'features',
+      title: 'Key Features',
+      type: 'array',
+      of: [{ type: 'string' }],
+      description: 'Bullet-point features shown in the Overview section (max 8)',
     }),
     defineField({
       name: 'productFeatures',
-      title: 'Product Features (Detailed)',
+      title: 'Product Features (Legacy)',
       type: 'array',
-      description: 'Detailed feature cards shown in their own section',
+      hidden: true,
       of: [
         {
           type: 'object',
           fields: [
-            { name: 'title', title: 'Feature Title', type: 'string', validation: (Rule) => Rule.required() },
-            { name: 'description', title: 'Description', type: 'text', validation: (Rule) => Rule.required() },
-            {
-              name: 'icon',
-              title: 'Icon Name',
-              type: 'string',
-              description: 'Choose: zap, shield, settings, activity, award, truck, tool, star',
-              options: {
-                list: ['zap', 'shield', 'settings', 'activity', 'award', 'truck', 'tool', 'star', 'check-circle', 'layers'],
-              },
-            },
+            { name: 'title', title: 'Feature Title', type: 'string' },
+            { name: 'description', title: 'Description', type: 'text' },
+            { name: 'icon', title: 'Icon Name', type: 'string' },
           ],
-          preview: {
-            select: { title: 'title' },
-          },
         },
       ],
     }),
@@ -106,15 +103,60 @@ export const product = defineType({
       description: 'Upload a large PNG image showing product features with callouts (for the second section)',
     }),
     defineField({
-      name: 'specifications',
-      title: 'Specifications (Categorized)',
+      name: 'specRows',
+      title: 'Specifications',
       type: 'array',
-      description: 'Group specs by category (e.g., Dimensions, Performance, Electrical)',
+      description:
+        'Table like Dimension | Inches | Centimetres. Example: Length → 62" → 157 cm. Add one row per line (Length, Width, Height…).',
+      of: [
+        {
+          type: 'object',
+          name: 'specRow',
+          fields: [
+            {
+              name: 'dimension',
+              title: 'Dimension',
+              type: 'string',
+              description: 'e.g. Length, Width, Height',
+              validation: (Rule) => Rule.required(),
+            },
+            {
+              name: 'inches',
+              title: 'Inches',
+              type: 'string',
+              description: 'e.g. 62"',
+              validation: (Rule) => Rule.required(),
+            },
+            {
+              name: 'centimetres',
+              title: 'Centimetres',
+              type: 'string',
+              description: 'e.g. 157 cm',
+              validation: (Rule) => Rule.required(),
+            },
+          ],
+          preview: {
+            select: { title: 'dimension', inches: 'inches', cm: 'centimetres' },
+            prepare({ title, inches, cm }) {
+              return {
+                title: title || 'Spec',
+                subtitle: [inches, cm].filter(Boolean).join('  ·  '),
+              }
+            },
+          },
+        },
+      ],
+    }),
+    defineField({
+      name: 'specifications',
+      title: 'Specifications (Legacy Categorized)',
+      type: 'array',
+      hidden: true,
       of: [
         {
           type: 'object',
           fields: [
-            { name: 'category', title: 'Category Name', type: 'string', validation: (Rule) => Rule.required() },
+            { name: 'category', title: 'Category Name', type: 'string' },
             {
               name: 'items',
               title: 'Spec Items',
@@ -126,12 +168,10 @@ export const product = defineType({
                     { name: 'key', title: 'Spec Name', type: 'string' },
                     { name: 'value', title: 'Spec Value', type: 'string' },
                   ],
-                  preview: { select: { title: 'key', subtitle: 'value' } },
                 },
               ],
             },
           ],
-          preview: { select: { title: 'category' } },
         },
       ],
     }),
@@ -207,10 +247,11 @@ export const product = defineType({
     }),
     defineField({
       name: 'hideTrustBadges',
-      title: 'Hide Trust Badges on this product',
+      title: 'Hide default Trust Badges on this product',
       type: 'boolean',
       initialValue: false,
-      description: 'Turn on to remove the top badge cards from this product only.',
+      description:
+        'Hides global/default trust badges. Does NOT hide Trust Badges (Override) — those always show when filled.',
     }),
     defineField({
       name: 'trustBadges',
@@ -242,10 +283,11 @@ export const product = defineType({
     }),
     defineField({
       name: 'hideInfoCards',
-      title: 'Hide Info Cards on this product',
+      title: 'Hide default Info Cards on this product',
       type: 'boolean',
       initialValue: false,
-      description: 'Turn on to remove Installation / Warranty (info) cards from this product only.',
+      description:
+        'Hides global/default Installation & Warranty cards. Does NOT hide Info Cards (Override) below — those always show when filled.',
     }),
     defineField({
       name: 'infoCards',
@@ -347,5 +389,6 @@ export const product = defineType({
         },
       ],
     }),
+    seoField,
   ],
 })

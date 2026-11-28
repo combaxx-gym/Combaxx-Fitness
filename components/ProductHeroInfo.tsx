@@ -24,7 +24,6 @@ interface Props {
   categorySlug?: string
   categoryName?: string
   description?: string
-  features?: string[]
   specsPdfUrl?: string
   reviews: Review[]
 }
@@ -65,7 +64,7 @@ function FileIcon() {
 }
 
 export default function ProductHeroInfo({
-  productId, productName, productSku, productSlug, productImage, categorySlug, categoryName, description, features = [], specsPdfUrl, reviews,
+  productId, productName, productSku, productSlug, productImage, categorySlug, categoryName, description, specsPdfUrl, reviews,
 }: Props) {
   const [added, setAdded] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -216,7 +215,22 @@ export default function ProductHeroInfo({
 
         <div className={styles.divider} aria-hidden="true" />
 
-        {description && <p className={styles.description}>{description}</p>}
+        {description && (() => {
+          const paragraphs = description
+            .replace(/<br\s*\/?>/gi, '\n')
+            .replace(/\r\n/g, '\n')
+            .split(/\n\s*\n|\n/)
+            .map(p => p.trim())
+            .filter(Boolean)
+
+          return (
+            <div className={styles.description}>
+              {paragraphs.map((para, i) => (
+                <p key={i} className={styles.descriptionPara}>{para}</p>
+              ))}
+            </div>
+          )
+        })()}
 
         <div className={styles.actions}>
           <div className={styles.buttonRow}>

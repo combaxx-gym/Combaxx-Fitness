@@ -8,8 +8,7 @@ import type { SanityImageSource } from '@sanity/image-url'
 import ProductImageGallery from '@/components/ProductImageGallery'
 import ProductHeroInfo from '@/components/ProductHeroInfo'
 import StickyActionBar from '@/components/StickyActionBar'
-import ProductFeatures from '@/components/ProductFeatures'
-import ProductSpecifications from '@/components/ProductSpecifications'
+import ProductHighlights from '@/components/ProductHighlights'
 import TrustBadges from '@/components/TrustBadges'
 import InstallationWarranty from '@/components/InstallationWarranty'
 import ProductAddons from '@/components/ProductAddons'
@@ -25,6 +24,7 @@ import {
   type TrustBadgeItem,
   type InfoCardItem,
 } from '@/lib/productPageDefaults'
+import { buildPageMetadata, type SeoFields } from '@/lib/seo'
 
 import styles from '@/styles/pages/product.module.css'
 
@@ -34,6 +34,7 @@ import styles from '@/styles/pages/product.module.css'
 
 interface SpecItem { key: string; value: string }
 interface SpecCategory { category: string; items: SpecItem[] }
+interface SpecRow { dimension?: string; inches?: string; centimetres?: string }
 
 interface Review {
   _id: string
@@ -54,8 +55,9 @@ interface Product {
   gallery?: SanityImageSource[]
   model3D?: { asset?: { url?: string } }
   featuresImage?: SanityImageSource
+  bestFor?: string[]
   features?: string[]
-  productFeatures?: Array<{ title: string; description: string; icon?: string }>
+  specRows?: SpecRow[]
   specifications?: SpecCategory[]
   specs?: SpecItem[]
   addons?: Array<{ name: string; description?: string; image?: SanityImageSource }>
@@ -71,6 +73,7 @@ interface Product {
   specsPdf?: { asset?: { url?: string } }
   faqs?: Array<{ question: string; answer: string }>
   additionalSections?: Array<{ title: string; content: string }>
+  seo?: SeoFields
 }
 
 interface RelatedProduct {
@@ -96,8 +99,9 @@ const PRODUCT_FIELDS = `
   gallery[]{..., asset->},
   model3D{asset->{url}},
   featuresImage{..., asset->},
+  bestFor[],
   features[],
-  productFeatures[]{title, description, icon},
+  specRows[]{dimension, inches, centimetres},
   specifications[]{category, items[]{key, value}},
   specs[]{key, value},
   addons[]{name, description, image{..., asset->}},
@@ -112,7 +116,11 @@ const PRODUCT_FIELDS = `
   categories[]->{name, slug},
   specsPdf{asset->{url}},
   faqs[]{question, answer},
-  additionalSections[]{title, content}
+  additionalSections[]{title, content},
+  seo{
+    metaTitle, metaDescription, ogTitle, ogDescription,
+    ogImage, keywords, canonicalPath, noIndex
+  }
 `
 
 type ProductDefaultsDoc = {
@@ -202,24 +210,20 @@ export async function generateMetadata(props: { params: Promise<{ category: stri
   const product = await getProduct(prodSlug)
   if (!product) return { title: 'Product Not Found' }
 
-  const imageUrl = product.image ? urlFor(product.image).width(1200).height(630).url() : undefined
   const canonicalCat =
     product.category?.slug?.current ||
     product.categories?.[0]?.slug?.current ||
     category
 
-  return {
-    title: `${product.name} | Commercial Gym Equipment`,
-    description: product.description?.slice(0, 160) ?? `Premium commercial ${product.name} for gyms and fitness facilities.`,
-    alternates: {
-      canonical: `/${canonicalCat}/${product.slug.current}`,
-    },
-    openGraph: {
-      title: product.name,
-      description: product.description?.slice(0, 160),
-      images: imageUrl ? [{ url: imageUrl, width: 1200, height: 630 }] : [],
-    },
-  }
+  return buildPageMetadata({
+    seo: product.seo,
+    fallbackTitle: `${product.name} | Commercial Gym Equipment`,
+    fallbackDescription:
+      product.description?.slice(0, 160) ??
+      `Premium commercial ${product.name} for gyms and fitness facilities.`,
+    fallbackImage: product.image,
+    defaultCanonical: `/${canonicalCat}/${product.slug.current}`,
+  })
 }
 
 /* ─────────────────────────────────────────
@@ -294,9 +298,13 @@ export default async function ProductPage(
   const model3DUrl = product.model3D?.asset?.url
   const specsPdfUrl = product.specsPdf?.asset?.url
 
-  const hasFeatureCards = Array.isArray(product.productFeatures) && product.productFeatures.length > 0
-  const hasSpecs = (Array.isArray(product.specifications) && product.specifications.length > 0) ||
+  const hasSpecs =
+    (Array.isArray(product.specRows) && product.specRows.some(r => Boolean(r?.dimension || r?.inches || r?.centimetres))) ||
+    (Array.isArray(product.specifications) && product.specifications.length > 0) ||
     (Array.isArray(product.specs) && product.specs.length > 0)
+  const hasBestFor = Array.isArray(product.bestFor) && product.bestFor.some(s => Boolean(s?.trim()))
+  const hasKeyFeatures = Array.isArray(product.features) && product.features.some(s => Boolean(s?.trim()))
+  const hasHighlights = hasBestFor || hasKeyFeatures || hasSpecs
   const hasAddons = Array.isArray(product.addons) && product.addons.length > 0
   const hasFaqs = Array.isArray(product.faqs) && product.faqs.length > 0
   const hasDownloads = (Array.isArray(product.downloads) && product.downloads.length > 0) || !!specsPdfUrl
@@ -352,13 +360,23 @@ export default async function ProductPage(
               categorySlug={primaryCatSlug || undefined}
               categoryName={categoryName}
               description={product.description}
-              features={product.features || []}
               specsPdfUrl={specsPdfUrl}
               reviews={reviews}
             />
           </section>
 
-          {/* ── Visual Key Features Image (Second Section) ── */}
+          {/* ── Overview: Best For / Key Features / Specs ── */}
+          {hasHighlights && (
+            <ProductHighlights
+              bestFor={product.bestFor}
+              features={product.features}
+              specRows={product.specRows}
+              specifications={product.specifications}
+              flatSpecs={product.specs}
+            />
+          )}
+
+          {/* ── Visual Key Features Image ── */}
           {product.featuresImage && (
             <section className={styles.visualFeaturesSection}>
               <div className={styles.visualFeaturesImageWrap}>
@@ -369,19 +387,6 @@ export default async function ProductPage(
                 />
               </div>
             </section>
-          )}
-
-          {/* ── Detailed Feature Cards ── */}
-          {hasFeatureCards && (
-            <ProductFeatures features={product.productFeatures!} />
-          )}
-
-          {/* ── Specifications ── */}
-          {hasSpecs && (
-            <ProductSpecifications
-              specifications={product.specifications}
-              flatSpecs={product.specs}
-            />
           )}
 
           {/* ── Trust Badges ── */}

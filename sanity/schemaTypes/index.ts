@@ -9,9 +9,11 @@ import { post } from './post'
 import { visitorLead } from './visitorLead'
 import { quoteRequest } from './quoteRequest'
 import { productDefaults } from './productDefaults'
+import { seo } from './seo'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
+    seo,
     product,
     category,
     subCategory,

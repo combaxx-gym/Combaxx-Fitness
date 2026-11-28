@@ -50,10 +50,11 @@ export function resolveTrustBadges(opts: {
   productBadges?: TrustBadgeItem[] | null
   globalBadges?: TrustBadgeItem[] | null
 }): TrustBadgeItem[] | null {
-  if (opts.hide) return null
+  // Product-level override always wins and shows (even if hide was toggled by mistake)
   if (opts.productBadges && opts.productBadges.length > 0) {
     return opts.productBadges.filter(b => b?.label)
   }
+  if (opts.hide) return null
   if (opts.globalBadges && opts.globalBadges.length > 0) {
     return opts.globalBadges.filter(b => b?.label)
   }
@@ -68,8 +69,7 @@ export function resolveInfoCards(opts: {
   installationText?: string | null
   warrantyText?: string | null
 }): InfoCardItem[] | null {
-  if (opts.hide) return null
-
+  // Product-level Info Cards (Override) always show when present
   if (opts.productCards && opts.productCards.length > 0) {
     return opts.productCards
       .filter(c => c?.title)
@@ -79,6 +79,8 @@ export function resolveInfoCards(opts: {
         items: (c.items || []).filter(Boolean),
       }))
   }
+
+  if (opts.hide) return null
 
   if (opts.globalCards && opts.globalCards.length > 0) {
     return opts.globalCards

@@ -4,6 +4,7 @@ import CTA from '@/components/CTA'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { StoryDetail, StoryHeroStat, StoryProductItem } from '@/types/story'
+import { buildPageMetadata } from '@/lib/seo'
 import styles from '@/styles/pages/story.module.css'
 
 const STORY_FIELDS = `
@@ -24,7 +25,11 @@ const STORY_FIELDS = `
   showcaseSubheading,
   productGallery,
   seoTitle,
-  seoDescription
+  seoDescription,
+  seo{
+    metaTitle, metaDescription, ogTitle, ogDescription,
+    ogImage, keywords, canonicalPath, noIndex
+  }
 `
 
 const imgUrl = (source?: unknown) =>
@@ -66,27 +71,24 @@ export async function generateMetadata(props: {
     if (!story) {
       return { title: 'Story Not Found | Combaxx Fitness' }
     }
-    const title = story.seoTitle || `${story.title} | Stories | Combaxx Fitness`
-    const desc = story.seoDescription || story.excerpt ||
-      'Real gym setups by Combaxx Fitness — commercial equipment, installation, and facility stories.'
-    const ogImage = imgUrl(story.featuredImage)
+    const meta = buildPageMetadata({
+      seo: story.seo,
+      legacyTitle: story.seoTitle,
+      legacyDescription: story.seoDescription,
+      fallbackTitle: `${story.title} | Stories | Combaxx Fitness`,
+      fallbackDescription:
+        story.excerpt ||
+        'Real gym setups by Combaxx Fitness — commercial equipment, installation, and facility stories.',
+      fallbackImage: story.featuredImage,
+      defaultCanonical: `/stories/${slug}`,
+    })
     return {
-      title,
-      description: desc,
+      ...meta,
       openGraph: {
-        title,
-        description: desc,
+        ...meta.openGraph,
         type: 'article',
-        ...(ogImage ? { images: [{ url: ogImage, alt: story.title }] } : {}),
         publishedTime: story.date ? new Date(story.date).toISOString() : undefined,
       },
-      twitter: {
-        card: 'summary_large_image',
-        title,
-        description: desc,
-        ...(ogImage ? { images: [ogImage] } : {}),
-      },
-      alternates: { canonical: `/stories/${slug}` },
     }
   } catch (e) {
     console.error('[story detail] generateMetadata failed:', e)

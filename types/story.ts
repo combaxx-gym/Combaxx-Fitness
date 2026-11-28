@@ -52,6 +52,16 @@ export interface StoryDetail extends StoryArchiveItem {
   showcaseHeading?: string
   showcaseSubheading?: string
   productGallery?: StoryProductItem[]
+  seo?: {
+    metaTitle?: string
+    metaDescription?: string
+    ogTitle?: string
+    ogDescription?: string
+    ogImage?: SanityImage
+    keywords?: string[]
+    canonicalPath?: string
+    noIndex?: boolean
+  }
   seoTitle?: string
   seoDescription?: string
 }

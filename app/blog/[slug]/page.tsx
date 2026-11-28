@@ -5,6 +5,7 @@ import CTA from '@/components/CTA'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { BlogPostDetail } from '@/types/blog'
+import { buildPageMetadata } from '@/lib/seo'
 import styles from '@/styles/pages/blog-post.module.css'
 
 const POST_FIELDS = `
@@ -23,7 +24,11 @@ const POST_FIELDS = `
   coverImage,
   content,
   seoTitle,
-  seoDescription
+  seoDescription,
+  seo{
+    metaTitle, metaDescription, ogTitle, ogDescription,
+    ogImage, keywords, canonicalPath, noIndex
+  }
 `
 
 async function getPost(slug: string): Promise<BlogPostDetail | null> {
@@ -62,31 +67,26 @@ export async function generateMetadata(props: {
     if (!post) {
       return { title: 'Post Not Found | Combaxx Fitness' }
     }
-    const title = post.seoTitle || `${post.title} | Blog | Combaxx Fitness`
-    const desc = post.seoDescription || post.excerpt ||
-      'Read the latest article from Combaxx Fitness — gym guides, equipment tips, industry news, and product updates.'
-    const ogImage = post.coverImage
-      ? urlFor(post.coverImage).width(1200).height(630).quality(85).url()
-      : undefined
+    const meta = buildPageMetadata({
+      seo: post.seo,
+      legacyTitle: post.seoTitle,
+      legacyDescription: post.seoDescription,
+      fallbackTitle: `${post.title} | Blog | Combaxx Fitness`,
+      fallbackDescription:
+        post.excerpt ||
+        'Read the latest article from Combaxx Fitness — gym guides, equipment tips, industry news, and product updates.',
+      fallbackImage: post.coverImage,
+      defaultCanonical: `/blog/${slug}`,
+    })
     return {
-      title,
-      description: desc,
+      ...meta,
       openGraph: {
-        title,
-        description: desc,
+        ...meta.openGraph,
         type: 'article',
-        ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630, alt: post.title }] } : {}),
         publishedTime: post.date ? new Date(post.date).toISOString() : undefined,
         authors: post.author ? [post.author] : undefined,
         tags: post.tags || [],
       },
-      twitter: {
-        card: 'summary_large_image',
-        title,
-        description: desc,
-        ...(ogImage ? { images: [ogImage] } : {}),
-      },
-      alternates: { canonical: `/blog/${slug}` },
     }
   } catch (e) {
     console.error('[blog detail] generateMetadata failed:', e)
