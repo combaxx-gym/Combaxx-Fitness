@@ -19,6 +19,12 @@ import InquiryForm from '@/components/InquiryForm'
 import RelatedProductsSlider from '@/components/RelatedProductsSlider'
 import CTA from '@/components/CTA'
 import ProductReviews from '@/components/ProductReviews'
+import {
+  resolveTrustBadges,
+  resolveInfoCards,
+  type TrustBadgeItem,
+  type InfoCardItem,
+} from '@/lib/productPageDefaults'
 
 import styles from '@/styles/pages/product.module.css'
 
@@ -56,6 +62,10 @@ interface Product {
   downloads?: Array<{ name: string; file?: { asset?: { url?: string } }; fileType?: string }>
   installation?: string
   warranty?: string
+  hideTrustBadges?: boolean
+  trustBadges?: Array<{ label?: string; sublabel?: string; icon?: string }>
+  hideInfoCards?: boolean
+  infoCards?: Array<{ title?: string; icon?: string; items?: string[] }>
   category?: { name?: string; slug?: { current?: string } }
   categories?: Array<{ name?: string; slug?: { current?: string } }>
   specsPdf?: { asset?: { url?: string } }
@@ -94,12 +104,34 @@ const PRODUCT_FIELDS = `
   downloads[]{name, file{asset->{url}}, fileType},
   installation,
   warranty,
+  hideTrustBadges,
+  trustBadges[]{label, sublabel, icon},
+  hideInfoCards,
+  infoCards[]{title, icon, items[]},
   category->{name, slug},
   categories[]->{name, slug},
   specsPdf{asset->{url}},
   faqs[]{question, answer},
   additionalSections[]{title, content}
 `
+
+type ProductDefaultsDoc = {
+  trustBadges?: Array<{ label?: string; sublabel?: string; icon?: string }>
+  infoCards?: Array<{ title?: string; icon?: string; items?: string[] }>
+}
+
+async function getProductDefaults(): Promise<ProductDefaultsDoc | null> {
+  try {
+    return await client.fetch(
+      `*[_type == "productDefaults"] | order(_updatedAt desc)[0]{
+        trustBadges[]{label, sublabel, icon},
+        infoCards[]{title, icon, items[]}
+      }`
+    )
+  } catch {
+    return null
+  }
+}
 
 async function getProduct(ref: string): Promise<Product | null> {
   const types = ['product', 'products']
@@ -198,8 +230,41 @@ export default async function ProductPage(
   props: { params: Promise<{ category: string; product: string }> }
 ) {
   const { category, product: prodSlug } = await props.params
-  const product = await getProduct(prodSlug)
+  const [product, defaults] = await Promise.all([
+    getProduct(prodSlug),
+    getProductDefaults(),
+  ])
   if (!product) notFound()
+
+  const trustBadges = resolveTrustBadges({
+    hide: product.hideTrustBadges,
+    productBadges: (product.trustBadges || [])
+      .filter((b): b is TrustBadgeItem => Boolean(b?.label))
+      .map(b => ({ label: b.label!, sublabel: b.sublabel, icon: b.icon })),
+    globalBadges: (defaults?.trustBadges || [])
+      .filter((b): b is TrustBadgeItem => Boolean(b?.label))
+      .map(b => ({ label: b.label!, sublabel: b.sublabel, icon: b.icon })),
+  })
+
+  const infoCards = resolveInfoCards({
+    hide: product.hideInfoCards,
+    productCards: (product.infoCards || [])
+      .filter((c): c is InfoCardItem => Boolean(c?.title))
+      .map(c => ({
+        title: c.title!,
+        icon: c.icon,
+        items: (c.items || []).filter(Boolean) as string[],
+      })),
+    globalCards: (defaults?.infoCards || [])
+      .filter((c): c is InfoCardItem => Boolean(c?.title))
+      .map(c => ({
+        title: c.title!,
+        icon: c.icon,
+        items: (c.items || []).filter(Boolean) as string[],
+      })),
+    installationText: product.installation,
+    warrantyText: product.warranty,
+  })
 
   const linkedCategories = [
     product.category,
@@ -314,13 +379,10 @@ export default async function ProductPage(
           )}
 
           {/* ── Trust Badges ── */}
-          <TrustBadges />
+          {trustBadges && <TrustBadges badges={trustBadges} />}
 
-          {/* ── Installation & Warranty ── */}
-          <InstallationWarranty
-            installation={product.installation}
-            warranty={product.warranty}
-          />
+          {/* ── Info Cards (Installation / Warranty / custom) ── */}
+          {infoCards && <InstallationWarranty cards={infoCards} />}
 
           {/* ── Add-ons ── */}
           {hasAddons && <ProductAddons addons={product.addons!} />}

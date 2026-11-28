@@ -1,0 +1,42 @@
+# robots.txt for combaxxfitness.com
+
+User-agent: *
+Allow: /
+
+# Private and transactional pages
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /my-account
+Disallow: /login
+Disallow: /register
+Disallow: /thank-you
+
+# Auth, admin and app pages
+Disallow: /pricing-dashboard
+Disallow: /studio
+Disallow: /api/
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /profile
+
+# Internal search and duplicate-generating parameters
+Disallow: /search
+Disallow: /*?s=
+Disallow: /*&s=
+Disallow: /*?sort=
+Disallow: /*?filter=
+Disallow: /*?orderby=
+Disallow: /*?utm_
+
+# Auth handshake parameters (Clerk)
+Disallow: /*?*__clerk_handshake=
+Disallow: /*?*__clerk_db_jwt=
+
+# Low-value scrapers
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://combaxxfitness.com/sitemap.xml

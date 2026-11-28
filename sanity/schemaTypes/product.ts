@@ -193,15 +193,100 @@ export const product = defineType({
     }),
     defineField({
       name: 'installation',
-      title: 'Installation Information',
+      title: 'Installation Information (Legacy text)',
       type: 'text',
-      description: 'Details about installation requirements, space needed, professional setup, etc.',
+      description: 'Legacy single text block. Prefer Info Cards below or Product Page Defaults.',
+      hidden: true,
     }),
     defineField({
       name: 'warranty',
-      title: 'Warranty Information',
+      title: 'Warranty Information (Legacy text)',
       type: 'text',
-      description: 'Warranty terms, coverage period, what is included, claim process',
+      description: 'Legacy single text block. Prefer Info Cards below or Product Page Defaults.',
+      hidden: true,
+    }),
+    defineField({
+      name: 'hideTrustBadges',
+      title: 'Hide Trust Badges on this product',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Turn on to remove the top badge cards from this product only.',
+    }),
+    defineField({
+      name: 'trustBadges',
+      title: 'Trust Badges (Override)',
+      type: 'array',
+      description:
+        'Leave empty to use Product Page Defaults (all products). Add items here only to customize this product.',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'label', title: 'Title', type: 'string', validation: (Rule) => Rule.required() },
+            { name: 'sublabel', title: 'Subtitle', type: 'string' },
+            {
+              name: 'icon',
+              title: 'Icon',
+              type: 'string',
+              options: {
+                list: [
+                  'settings', 'star', 'check-circle', 'heart', 'globe', 'tool',
+                  'shield', 'wrench', 'zap', 'award', 'truck', 'activity', 'layers',
+                ],
+              },
+            },
+          ],
+          preview: { select: { title: 'label', subtitle: 'sublabel' } },
+        },
+      ],
+    }),
+    defineField({
+      name: 'hideInfoCards',
+      title: 'Hide Info Cards on this product',
+      type: 'boolean',
+      initialValue: false,
+      description: 'Turn on to remove Installation / Warranty (info) cards from this product only.',
+    }),
+    defineField({
+      name: 'infoCards',
+      title: 'Info Cards (Override)',
+      type: 'array',
+      description:
+        'Leave empty to use Product Page Defaults. Add cards here to customize headings/lists for this product only (e.g. rename Warranty → Key Features).',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'title', title: 'Heading', type: 'string', validation: (Rule) => Rule.required() },
+            {
+              name: 'icon',
+              title: 'Icon',
+              type: 'string',
+              options: {
+                list: [
+                  'settings', 'star', 'check-circle', 'heart', 'globe', 'tool',
+                  'shield', 'wrench', 'zap', 'award', 'truck', 'activity', 'layers',
+                ],
+              },
+            },
+            {
+              name: 'items',
+              title: 'Bullet List',
+              type: 'array',
+              of: [{ type: 'string' }],
+            },
+          ],
+          preview: {
+            select: { title: 'title', items: 'items' },
+            prepare({ title, items }) {
+              return {
+                title: title || 'Info card',
+                subtitle: `${Array.isArray(items) ? items.length : 0} items`,
+              }
+            },
+          },
+        },
+      ],
     }),
     defineField({
       name: 'categories',

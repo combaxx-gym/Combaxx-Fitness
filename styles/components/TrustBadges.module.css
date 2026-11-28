@@ -56,6 +56,12 @@
   border-radius: 50%;
 }
 
+.iconWrapper svg {
+  width: 20px;
+  height: 20px;
+  color: #ff3333;
+}
+
 .icon {
   width: 20px;
   height: 20px;
