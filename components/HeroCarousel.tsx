@@ -128,7 +128,11 @@ export default function HeroCarousel() {
             {/* Content */}
             <div className={styles.content}>
               <div className={`${styles.contentInner} ${index === current ? "" : styles.contentInnerHidden}`}>
-                <h2 className={styles.slideTitle}>{slide.title}</h2>
+                {index === 0 ? (
+                  <h1 className={styles.slideTitle}>{slide.title}</h1>
+                ) : (
+                  <h2 className={styles.slideTitle}>{slide.title}</h2>
+                )}
                 <p className={styles.slideDesc}>{slide.description}</p>
                 <Link href={slide.link}>
                   <button className={styles.ctaBtn}>

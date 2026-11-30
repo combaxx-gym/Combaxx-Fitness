@@ -213,10 +213,8 @@ export async function generateMetadata(props: { params: Promise<{ category: stri
   const product = await getProduct(prodSlug)
   if (!product) return { title: 'Product Not Found' }
 
-  const canonicalCat =
-    product.category?.slug?.current ||
-    product.categories?.[0]?.slug?.current ||
-    category
+  // Self-referencing canonical = current URL path (fixes "Not Self-Referencing")
+  const selfCanonical = `/${category}/${product.slug.current}`
 
   return buildPageMetadata({
     seo: product.seo,
@@ -225,7 +223,7 @@ export async function generateMetadata(props: { params: Promise<{ category: stri
       product.description?.slice(0, 160) ??
       `Premium commercial ${product.name} for gyms and fitness facilities.`,
     fallbackImage: product.image,
-    defaultCanonical: `/${canonicalCat}/${product.slug.current}`,
+    defaultCanonical: selfCanonical,
   })
 }
 

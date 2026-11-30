@@ -7,12 +7,15 @@ import {
 } from "lucide-react"
 import styles from "@/styles/pages/about.module.css"
 import CTA from "@/components/CTA"
+import { pageMetadata } from "@/lib/pageSeo"
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About Us | Combaxx Fitness — Commercial Gym Equipment",
   description:
     "Combaxx Fitness engineers premium commercial-grade strength, cardio and functional training equipment for gyms, hotels, universities and fitness facilities worldwide.",
-}
+  path: "/about",
+  image: "/images/about-facility-1.webp",
+})
 
 const STATS = [
   { num: "15", suffix: "+", label: "Years of Engineering Excellence" },

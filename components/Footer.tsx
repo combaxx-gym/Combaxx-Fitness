@@ -178,7 +178,7 @@ export default async function Footer() {
           <p>
             Copyright &copy; {new Date().getFullYear()} -{' '}
             <a
-              href="http://combaxxfitness.com/"
+              href="https://combaxxfitness.com/"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.creditLink}

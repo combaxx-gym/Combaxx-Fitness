@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/legal.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Safe Use of Combaxx Equipment | User Guidelines',
-  description: 'Important safety instructions, usage guidelines, and maintenance tips for all Combaxx commercial fitness equipment.',
-}
+  description:
+    'Important safety instructions, usage guidelines, and maintenance tips for all Combaxx commercial fitness equipment.',
+  path: '/safe-use',
+})
 
 const TOC = [
   { href: '#overview', label: 'Overview' },

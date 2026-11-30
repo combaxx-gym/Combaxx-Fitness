@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/legal.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Terms & Conditions | Combaxx Fitness',
-  description: 'Terms of service for Combaxx Fitness — website use, quotations, orders, delivery, warranty, returns, payment, IP rights, dispute resolution, and more.',
-}
+  description:
+    'Terms of service for Combaxx Fitness — website use, quotations, orders, delivery, warranty, returns, payment, IP rights, dispute resolution, and more.',
+  path: '/terms-and-conditions',
+})
 
 const TOC = [
   { href: '#acceptance', label: 'Acceptance' },

@@ -6,11 +6,14 @@ import styles from '@/styles/pages/blog.module.css'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { BlogPostArchive } from '@/types/blog'
+import { pageMetadata } from '@/lib/pageSeo'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Blog | Latest News, Tips & Industry Insights',
-  description: 'Latest stories, product news, gym design guides, maintenance tips, and industry insights from the Combaxx Fitness editorial team.',
-}
+  description:
+    'Latest stories, product news, gym design guides, maintenance tips, and industry insights from the Combaxx Fitness editorial team.',
+  path: '/blog',
+})
 
 export const BLOG_CATEGORIES = [
   'All',

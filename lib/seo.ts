@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { urlFor } from '@/sanity/lib/image'
+import { getSiteUrl } from '@/lib/pageSeo'
 
 export type SeoFields = {
   metaTitle?: string
@@ -23,6 +24,14 @@ type BuildSeoArgs = {
   defaultCanonical?: string
 }
 
+function toAbsoluteCanonical(pathOrUrl?: string): string | undefined {
+  if (!pathOrUrl?.trim()) return undefined
+  const value = pathOrUrl.trim()
+  if (value.startsWith('http://') || value.startsWith('https://')) return value
+  const site = getSiteUrl()
+  return `${site}${value.startsWith('/') ? value : `/${value}`}`
+}
+
 export function buildPageMetadata({
   seo,
   legacyTitle,
@@ -44,8 +53,9 @@ export function buildPageMetadata({
     ? urlFor(ogSource).width(1200).height(630).quality(85).url()
     : undefined
 
-  const canonical =
-    seo?.canonicalPath?.trim() || defaultCanonical || undefined
+  const canonical = toAbsoluteCanonical(
+    seo?.canonicalPath?.trim() || defaultCanonical || undefined,
+  )
 
   const keywords =
     seo?.keywords?.filter((k): k is string => Boolean(k?.trim())) || undefined
@@ -61,6 +71,7 @@ export function buildPageMetadata({
     openGraph: {
       title: ogTitle,
       description: ogDescription,
+      ...(canonical ? { url: canonical } : {}),
       ...(ogImageUrl
         ? { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }
         : {}),

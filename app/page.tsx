@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { client } from "@/sanity/lib/client"
 import { urlFor } from "@/sanity/lib/image"
 import HeroCarousel from "@/components/HeroCarousel"
@@ -8,7 +9,15 @@ import PerformanceWorld from "@/components/PerformanceWorld"
 import StoriesShowcase from "@/components/StoriesShowcase"
 import BusinessFaq from "@/components/BusinessFaq"
 import ProductsCarousel, { ProductsCarouselProduct } from "@/components/ProductsCarousel"
+import { pageMetadata } from "@/lib/pageSeo"
 import styles from "@/styles/pages/home.module.css"
+
+export const metadata: Metadata = pageMetadata({
+  title: "Combaxx Fitness | Commercial Gym Equipment",
+  description:
+    "Premium commercial gym equipment engineered for performance facilities — strength systems, racks, benches, and more.",
+  path: "/",
+})
 
 /* ── 5 CANONICAL CATEGORIES (matches ProductsCarousel tab order) ── */
 const CANONICAL_SLUGS = [

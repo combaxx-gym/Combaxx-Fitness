@@ -1,12 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/legal.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Cookie Policy | Combaxx Fitness',
-  description: 'Detailed breakdown of cookie categories used on combaxxfitness.com — purposes, lifespans, providers, and how to manage or disable them.',
-}
+  description:
+    'Detailed breakdown of cookie categories used on combaxxfitness.com — purposes, lifespans, providers, and how to manage or disable them.',
+  path: '/cookie-policy',
+})
 
 const TOC = [
   { href: '#what-are', label: 'What Are Cookies' },

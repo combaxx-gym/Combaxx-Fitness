@@ -5,13 +5,15 @@ import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { SanityImageSource } from '@sanity/image-url'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/categories.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Categories',
   description:
     'Browse all Combaxx commercial gym equipment categories — strength, cardio, benches, storage and more.',
-}
+  path: '/categories',
+})
 
 export const dynamic = 'force-dynamic'
 

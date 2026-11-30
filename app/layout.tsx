@@ -10,6 +10,7 @@ import CountryPopup from "@/components/CountryPopup"
 import FloatingContact from "@/components/FloatingContact"
 import HideOnZubair from "@/components/HideOnZubair"
 import SmoothScroll from "@/components/SmoothScroll"
+import { getSiteUrl } from "@/lib/pageSeo"
 
 const GTM_ID = "GTM-KDH3TBX8"
 
@@ -23,23 +24,45 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://combaxxfitness.com").replace(/\/$/, "")
+const siteUrl = getSiteUrl()
+const defaultTitle = "Combaxx Fitness | Commercial Gym Equipment"
+const defaultDescription =
+  "Premium commercial gym equipment engineered for performance facilities — strength systems, racks, benches, and more."
+const defaultOgImage = `${siteUrl}/images/hero-section-slide-1.webp`
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Combaxx Fitness | Commercial Gym Equipment",
+    default: defaultTitle,
     template: "%s | Combaxx Fitness",
   },
-  description:
-    "Premium commercial gym equipment engineered for performance facilities — strength systems, racks, benches, and more.",
+  description: defaultDescription,
   icons: {
     icon: [
       { url: "/images/combaxx-fav.webp", type: "image/webp" },
     ],
   },
-  alternates: {
-    canonical: "/",
+  openGraph: {
+    title: defaultTitle,
+    description: defaultDescription,
+    url: siteUrl,
+    siteName: "Combaxx Fitness",
+    type: "website",
+    locale: "en_US",
+    images: [
+      {
+        url: defaultOgImage,
+        width: 1200,
+        height: 630,
+        alt: "Combaxx Fitness commercial gym equipment",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+    images: [defaultOgImage],
   },
   robots: {
     index: true,

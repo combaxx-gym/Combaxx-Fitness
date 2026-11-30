@@ -2,12 +2,16 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import MaterialsAccordion from '@/components/MaterialsAccordion'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/materials.module.css'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Material & Engineering | Commercial Gym Equipment',
-  description: 'Discover the premium materials, engineering processes, and quality certifications behind every piece of equipment we manufacture.',
-}
+  description:
+    'Discover the premium materials, engineering processes, and quality certifications behind every piece of equipment we manufacture.',
+  path: '/material-engineering',
+  image: '/images/Precision Engineering.webp',
+})
 
 const MATERIALS = [
   {

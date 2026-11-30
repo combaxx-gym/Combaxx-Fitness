@@ -5,7 +5,16 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import type { SanityImageSource } from '@sanity/image-url'
 import CTA from '@/components/CTA'
+import { pageMetadata } from '@/lib/pageSeo'
 import styles from '@/styles/pages/category.module.css'
+
+// ─── Metadata ─────────────────────────────────────────────────────────────────
+export const metadata: Metadata = pageMetadata({
+  title: 'Shop All Gym Equipment',
+  description:
+    'Explore our complete range of premium commercial gym equipment. Strength, cardio, benches, dumbbells, and more for professional fitness facilities.',
+  path: '/shop',
+})
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Product {
@@ -42,12 +51,6 @@ async function getProducts(searchQuery?: string): Promise<Product[]> {
     params
   )
   return products || []
-}
-
-// ─── Metadata ─────────────────────────────────────────────────────────────────
-export const metadata: Metadata = {
-  title: 'Shop All Gym Equipment',
-  description: 'Explore our complete range of premium commercial gym equipment. Strength, cardio, benches, dumbbells, and more for professional fitness facilities.',
 }
 
 // ─── Static features ──────────────────────────────────────────────────────────

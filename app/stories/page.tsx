@@ -7,13 +7,17 @@ import styles from '@/styles/pages/stories.module.css'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { StoryArchiveItem } from '@/types/story'
+import { pageMetadata } from '@/lib/pageSeo'
 
 export const revalidate = 60
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: 'Stories | Commercial Gym Equipment',
-  description: 'Real stories from the facilities, athletes, and communities we equip. Inspiring transformations, world-class builds, and the people behind them.',
-}
+  description:
+    'Real stories from the facilities, athletes, and communities we equip. Inspiring transformations, world-class builds, and the people behind them.',
+  path: '/stories',
+  image: '/images/Human stories 1.webp',
+})
 
 export const STORY_CATEGORIES = ['All', 'Athletes', 'Facilities', 'Innovation', 'Lifestyle', 'Community']
 
