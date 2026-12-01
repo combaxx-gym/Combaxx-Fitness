@@ -133,7 +133,7 @@ export default async function ShopPage(props: {
                 const catName = p.category?.name || p.categories?.[0]?.name || 'Product'
                 return (
                   <article key={p._id} className={styles.productCard}>
-                    <Link href={`/${catSlug}/${p.slug.current}`} className={styles.productImageLink}>
+                    <Link href={`/product/${p.slug.current}`} className={styles.productImageLink}>
                       <div className={styles.productImageWrap}>
                         <Image
                           src={urlFor(p.image).url()}
@@ -155,7 +155,7 @@ export default async function ShopPage(props: {
                           )}
                         </div>
                         <Link
-                          href={`/${catSlug}/${p.slug.current}`}
+                          href={`/product/${p.slug.current}`}
                           className={styles.productCardArrow}
                           aria-label={`View ${name}`}
                          >

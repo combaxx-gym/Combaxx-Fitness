@@ -100,8 +100,7 @@ export default async function ZubairPage() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || ''
 
   const rows = products.map(p => {
-    const catSlug = p.primaryCategory || p.categories?.[0]?.slug || 'shop'
-    const path = `/${catSlug}/${p.slug}`
+    const path = `/product/${p.slug}`
     const absolute = siteUrl ? `${siteUrl}${path}` : path
     // Series usually on product.categories[]; the 7 type categories often only on category.products[]
     const names = mergeCategoryNames(p.categories, p.linkedCategories)

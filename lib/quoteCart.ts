@@ -62,5 +62,6 @@ export function openQuoteCart() {
 }
 
 export function getProductPath(item: Pick<QuoteCartItem, 'slug' | 'categorySlug'>) {
-  return `/${item.categorySlug || 'shop'}/${item.slug}`
+  void item.categorySlug
+  return item.slug ? `/product/${item.slug}` : '/shop'
 }

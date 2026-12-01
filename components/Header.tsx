@@ -180,10 +180,7 @@ export default function Header() {
     }
   }, [closeSearch, searchQuery, router])
 
-  const getProductUrl = (r: SearchResult) => {
-    const cat = r.category?.slug?.current || r.categories?.[0]?.slug?.current || "shop"
-    return `/${cat}/${r.slug.current}`
-  }
+  const getProductUrl = (r: SearchResult) => `/product/${r.slug.current}`
 
   const getCategoryName = (r: SearchResult) =>
     r.category?.name || r.categories?.[0]?.name || ""

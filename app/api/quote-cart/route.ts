@@ -55,7 +55,7 @@ export async function POST(request: NextRequest) {
           name: str(i.name, 200),
           sku: str(i.sku, 100),
           qty,
-          url: i.slug ? `${origin}/${str(i.categorySlug, 100) || 'shop'}/${str(i.slug, 200)}` : '',
+          url: i.slug ? `${origin}/product/${str(i.slug, 200)}` : '',
         }
       })
 

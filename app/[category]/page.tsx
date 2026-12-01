@@ -199,7 +199,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                 const catName = p.category?.name || p.categories?.[0]?.name || title
                 return (
                   <article key={p._id} className={styles.productCard}>
-                    <Link href={`/${catSlug}/${p.slug.current}`} className={styles.productImageLink}>
+                    <Link href={`/product/${p.slug.current}`} className={styles.productImageLink}>
                       <div className={styles.productImageWrap}>
                         <Image
                           src={urlFor(p.image).url()}
@@ -221,7 +221,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                           )}
                         </div>
                         <Link
-                          href={`/${catSlug}/${p.slug.current}`}
+                          href={`/product/${p.slug.current}`}
                           className={styles.productCardArrow}
                           aria-label={`View ${name}`}
                          >

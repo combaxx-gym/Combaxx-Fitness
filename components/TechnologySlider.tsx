@@ -276,7 +276,7 @@ export default function TechnologySlider({ products = [] }: TechSliderProps) {
             >
               {displayProducts.map((product, index) => (
                 <Link
-                  href={`/${categorySlug}/${product.slug?.current ?? toSlug(product.name || product.title)}`}
+                  href={`/product/${product.slug?.current ?? toSlug(product.name || product.title)}`}
                   key={`${product._id}-${index}`}
                   ref={index === 0 ? cardRef : null}
                   className={styles.card}

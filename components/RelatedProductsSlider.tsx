@@ -109,10 +109,7 @@ export default function RelatedProductsSlider({ products, categorySlug }: Props)
 
   if (!products.length) return null
 
-  const getProductUrl = (p: RelatedProduct) => {
-    const cat = p.category?.slug?.current || p.categories?.[0]?.slug?.current || categorySlug || 'products'
-    return `/${cat}/${p.slug.current}`
-  }
+  const getProductUrl = (p: RelatedProduct) => `/product/${p.slug.current}`
 
   return (
     <section className={styles.section} aria-labelledby="related-heading">

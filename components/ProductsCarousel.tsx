@@ -254,21 +254,6 @@ export default function ProductsCarousel({ products, heading }: ProductsCarousel
     return () => clearTimeout(timer)
   }, [currentIndex, items.length])
 
-  /* Prefer tab/canonical route slug so links don't bounce via product-page redirects */
-  const CAT_ROUTE_SLUG: Record<CatKey, string> = {
-    "rigs-racks": "rigs-and-racks",
-    "storage-systems": "storage-systems",
-    "functional-training": "functional-training",
-    "barbells": "barbells",
-    "benches": "benches",
-  }
-
-  const getCatSlug = (p: ProductsCarouselProduct): string => {
-    const matched = catKeyOf(p)
-    if (matched) return CAT_ROUTE_SLUG[matched]
-    const slug = p.category?.slug?.current || p.categories?.find(c => !!c?.slug?.current)?.slug?.current || ""
-    return slug || toSlug(p.category?.name || p.categories?.[0]?.name || "products")
-  }
   const getProdSlug = (p: ProductsCarouselProduct) => p.slug?.current ?? toSlug(p.name || p.title)
 
   /* Infinite sliding: duplicate the filtered list once so we can slide past end seamlessly */
@@ -367,7 +352,7 @@ export default function ProductsCarousel({ products, heading }: ProductsCarousel
                 {displayProducts.map((product, index) => {
                   return (
                     <Link
-                      href={`/${getCatSlug(product)}/${getProdSlug(product)}`}
+                      href={`/product/${getProdSlug(product)}`}
                       key={`${product._id}-${index}`}
                       ref={index === 0 ? cardRef : null}
                       className={styles.card}
