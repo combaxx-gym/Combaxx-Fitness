@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import styles from '@/styles/components/ProductHeroInfo.module.css'
 import reviewStyles from '@/styles/components/ProductReviews.module.css'
 import { QUOTE_CART_UPDATED, addToQuoteCart, isInQuoteCart, openQuoteCart } from '@/lib/quoteCart'
+import { smoothScrollTo } from '@/lib/scroll'
 
 interface Review {
   _id: string
@@ -107,14 +108,13 @@ export default function ProductHeroInfo({
   }, [productId, productName, productSlug, productSku, productImage, categorySlug])
 
   const handleScrollToForm = useCallback(() => {
-    document.getElementById('inquiry-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    smoothScrollTo('#inquiry-form', { offset: -90 })
   }, [])
 
-  // Function to scroll to reviews section
   const handleScrollToReviews = useCallback(() => {
     const reviewsSection = document.querySelector('#reviews-heading')?.closest('section')
-    if (reviewsSection) {
-      reviewsSection.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    if (reviewsSection instanceof HTMLElement) {
+      smoothScrollTo(reviewsSection, { offset: -90 })
     }
   }, [])
 

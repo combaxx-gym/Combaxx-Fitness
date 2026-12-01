@@ -1,48 +1,22 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { ReactLenis, useLenis } from 'lenis/react'
-import { usePathname } from 'next/navigation'
-import 'lenis/dist/lenis.css'
+import { ReactLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
+import type { ReactNode } from "react";
 
-function ScrollToTopOnNavigate() {
-  const pathname = usePathname()
-  const lenis = useLenis()
-
-  useEffect(() => {
-    lenis?.scrollTo(0, { immediate: true })
-  }, [pathname, lenis])
-
-  return null
-}
-
-export default function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const [enabled, setEnabled] = useState(true)
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setEnabled(!media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
-  if (!enabled) return <>{children}</>
-
+export default function SmoothScroll({ children }: { children: ReactNode }) {
   return (
     <ReactLenis
       root
       options={{
         duration: 1.2,
-        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
-        syncTouch: false,
+        touchMultiplier: 1,
         autoRaf: true,
-        autoToggle: true,
       }}
     >
-      <ScrollToTopOnNavigate />
       {children}
     </ReactLenis>
-  )
+  );
 }

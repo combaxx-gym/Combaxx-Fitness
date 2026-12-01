@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import styles from '@/styles/components/StickyActionBar.module.css'
 import { QUOTE_CART_UPDATED, addToQuoteCart, isInQuoteCart, openQuoteCart } from '@/lib/quoteCart'
+import { smoothScrollTo } from '@/lib/scroll'
 
 interface Props {
   productId: string
@@ -67,10 +68,7 @@ export default function StickyActionBar({ productId, productName, productSku, pr
   }, [productId, productName, productSlug, productSku])
 
   const handleRequestQuote = useCallback(() => {
-    const form = document.getElementById('inquiry-form')
-    if (form) {
-      form.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
+    smoothScrollTo('#inquiry-form', { offset: -90 })
   }, [])
 
   return (
