@@ -50,9 +50,19 @@ const MARKETING_COOKIES = [
   { name: '3rd-party pixels (opt-in only)', purpose: 'LinkedIn / Meta / Google Ads conversion pixels — only if user opts in via cookie banner', duration: 'Up to 13 months', type: 'Third-party' },
 ]
 
-function CookieTable({ title, description, rows }: { title: string; description: string; rows: typeof NECESSARY_COOKIES }) {
+function CookieTable({
+  id,
+  title,
+  description,
+  rows,
+}: {
+  id: string
+  title: string
+  description: string
+  rows: typeof NECESSARY_COOKIES
+}) {
   return (
-    <section className={styles.articleBlock}>
+    <section id={id} className={styles.articleBlock}>
       <h2>{title}</h2>
       <p>{description}</p>
       <div className={styles.cookieTableWrap}>
@@ -157,24 +167,28 @@ export default function CookiePolicyPage() {
               </section>
 
               <CookieTable
+                id="strictly-necessary"
                 title="3. Strictly Necessary Cookies (Always On)"
                 description="These cookies are essential for basic functionality and security. You cannot switch them off. Without them, checkout flows, inquiry baskets, authentication, and CSRF protection would fail."
                 rows={NECESSARY_COOKIES}
               />
 
               <CookieTable
+                id="functional"
                 title="4. Functional Cookies (Opt-in)"
                 description="These improve convenience: remember your cookie preference, theme, region, filters, and allow CMS editors to preview drafts. Not essential, but recommended."
                 rows={FUNCTIONAL_COOKIES}
               />
 
               <CookieTable
+                id="analytics"
                 title="5. Analytics Cookies (Opt-in)"
                 description="Aggregated, privacy-friendly statistics about how visitors use our site. We do NOT use Google Analytics with advertiser features enabled. IPs are truncated or anonymized."
                 rows={ANALYTICS_COOKIES}
               />
 
               <CookieTable
+                id="marketing"
                 title="6. Marketing Cookies (Opt-in)"
                 description="Measure conversion, attribute leads to source, and suppress duplicate ads. Only activated if you explicitly opt-in via the cookie banner."
                 rows={MARKETING_COOKIES}

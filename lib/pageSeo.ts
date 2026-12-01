@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 const FALLBACK_SITE = 'https://combaxxfitness.com'
-const DEFAULT_OG_IMAGE = '/images/hero-section-slide-1.webp'
+export const DEFAULT_OG_IMAGE_PATH = '/images/hero-section-slide-1.webp'
 
 export function getSiteUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/$/, '')
@@ -9,6 +9,10 @@ export function getSiteUrl(): string {
     return FALLBACK_SITE
   }
   return raw
+}
+
+export function getDefaultOgImageUrl(): string {
+  return `${getSiteUrl()}${DEFAULT_OG_IMAGE_PATH}`
 }
 
 type PageSeoInput = {
@@ -24,7 +28,7 @@ export function pageMetadata({
   title,
   description,
   path,
-  image = DEFAULT_OG_IMAGE,
+  image = DEFAULT_OG_IMAGE_PATH,
   type = 'website',
 }: PageSeoInput): Metadata {
   const site = getSiteUrl()

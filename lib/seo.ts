@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { urlFor } from '@/sanity/lib/image'
-import { getSiteUrl } from '@/lib/pageSeo'
+import { getDefaultOgImageUrl, getSiteUrl } from '@/lib/pageSeo'
 
 export type SeoFields = {
   metaTitle?: string
@@ -32,6 +32,18 @@ function toAbsoluteCanonical(pathOrUrl?: string): string | undefined {
   return `${site}${value.startsWith('/') ? value : `/${value}`}`
 }
 
+function resolveOgImageUrl(ogSource?: unknown): string {
+  if (ogSource) {
+    try {
+      const url = urlFor(ogSource).width(1200).height(630).quality(85).url()
+      if (url) return url
+    } catch {
+      // fall through to default
+    }
+  }
+  return getDefaultOgImageUrl()
+}
+
 export function buildPageMetadata({
   seo,
   legacyTitle,
@@ -47,12 +59,7 @@ export function buildPageMetadata({
 
   const ogTitle = seo?.ogTitle || title
   const ogDescription = seo?.ogDescription || description
-
-  const ogSource = seo?.ogImage || fallbackImage
-  const ogImageUrl = ogSource
-    ? urlFor(ogSource).width(1200).height(630).quality(85).url()
-    : undefined
-
+  const ogImageUrl = resolveOgImageUrl(seo?.ogImage || fallbackImage)
   const canonical = toAbsoluteCanonical(
     seo?.canonicalPath?.trim() || defaultCanonical || undefined,
   )
@@ -71,16 +78,24 @@ export function buildPageMetadata({
     openGraph: {
       title: ogTitle,
       description: ogDescription,
-      ...(canonical ? { url: canonical } : {}),
-      ...(ogImageUrl
-        ? { images: [{ url: ogImageUrl, width: 1200, height: 630 }] }
-        : {}),
+      url: canonical || getSiteUrl(),
+      siteName: 'Combaxx Fitness',
+      type: 'website',
+      locale: 'en_US',
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: ogTitle,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: ogTitle,
       description: ogDescription,
-      ...(ogImageUrl ? { images: [ogImageUrl] } : {}),
+      images: [ogImageUrl],
     },
   }
 }
