@@ -4,7 +4,7 @@ import { useState, useCallback } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
 import dynamic from 'next/dynamic'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import { SanityImageSource } from '@sanity/image-url'
 import styles from '@/styles/components/ProductImageGallery.module.css'
 
@@ -89,7 +89,7 @@ export default function ProductImageGallery({ name, mainImage, gallery = [], mod
           >
             <Image
               src={urlFor(img).url()}
-              alt={`${name} view ${i + 1}`}
+              alt={imageAlt(img, `${name} view ${i + 1}`)}
               fill
               className={styles.thumbImg}
               sizes="80px"
@@ -133,7 +133,7 @@ export default function ProductImageGallery({ name, mainImage, gallery = [], mod
             >
               <Image
                 src={urlFor(allImages[activeIndex]).url()}
-                alt={name}
+                alt={imageAlt(allImages[activeIndex], name)}
                 fill
                 className={styles.mainImage}
                 priority={activeIndex === 0}

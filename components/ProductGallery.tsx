@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react"
 import Image from "next/image"
-import { urlFor } from "@/sanity/lib/image"
+import { imageAlt, urlFor } from "@/sanity/lib/image"
 import type { SanityImageSource } from "@sanity/image-url"
 import styles from "@/styles/components/ProductGallery.module.css"
 
@@ -49,7 +49,7 @@ export default function ProductGallery({ name, mainImage, gallery }: ProductGall
                   >
                     <Image
                       src={thumb}
-                      alt={`${name}-${i + 1}`}
+                      alt={imageAlt(img, `${name}-${i + 1}`)}
                       fill
                       className={styles.thumbImage}
                       sizes="100px"
@@ -70,7 +70,7 @@ export default function ProductGallery({ name, mainImage, gallery }: ProductGall
             <Image
               key={activeSrc}
               src={activeSrc}
-              alt={name}
+              alt={imageAlt(images[active] || mainImage, name)}
               fill
               className={styles.mainImage}
               sizes="(max-width: 1024px) 100vw, 66vw"
@@ -94,7 +94,7 @@ export default function ProductGallery({ name, mainImage, gallery }: ProductGall
               >
                 <Image
                   src={thumb}
-                  alt={`${name}-${i + 1}`}
+                  alt={imageAlt(img, `${name}-${i + 1}`)}
                   fill
                   className={styles.thumbImage}
                   sizes="80px"

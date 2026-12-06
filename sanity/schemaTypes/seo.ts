@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { imageWithAlt } from './altImage'
 
 /** Reusable SEO object — add to product, category, blog, story */
 export const seo = defineType({
@@ -34,12 +35,10 @@ export const seo = defineType({
       rows: 2,
       description: 'Override description for social shares. Defaults to Meta Description.',
     }),
-    defineField({
+    imageWithAlt({
       name: 'ogImage',
       title: 'Social Share Image (optional)',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'Recommended 1200×630. Defaults to main/cover image if empty.',
+      description: 'Recommended 1200×630. Defaults to main/cover image if empty. Add Alt Text for accessibility.',
     }),
     defineField({
       name: 'keywords',

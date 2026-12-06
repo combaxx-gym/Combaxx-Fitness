@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
+import { imageWithAlt } from './altImage'
 
 export const category = defineType({
   name: 'category',
@@ -19,19 +20,15 @@ export const category = defineType({
       options: { source: 'name', maxLength: 96 },
       validation: (Rule) => Rule.required(),
     }),
-    defineField({
+    imageWithAlt({
       name: 'image',
       title: 'Card Image',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'Small card image used in category grids and mega menu',
+      description: 'Card / mega-menu image — add Alt Text for SEO',
     }),
-    defineField({
+    imageWithAlt({
       name: 'heroImage',
       title: 'Hero Banner Image',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'Large banner image for the category page hero section',
+      description: 'Category page hero banner — add Alt Text for SEO',
     }),
     defineField({
       name: 'tagline',

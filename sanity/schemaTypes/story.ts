@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
+import { imageTypeWithAlt, imageWithAlt } from './altImage'
 
 export const story = defineType({
   name: 'story',
@@ -69,20 +70,16 @@ export const story = defineType({
       rows: 4,
       description: 'Longer story summary shown under the big title on the detail page hero (1-2 paragraphs)',
     }),
-    defineField({
+    imageWithAlt({
       name: 'featuredImage',
       title: 'Featured Image',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'Used for archive cards AND as the dark background image on the detail page hero',
-      validation: (Rule) => Rule.required(),
+      description: 'Archive card + detail hero background — add Alt Text for SEO',
+      required: true,
     }),
-    defineField({
+    imageWithAlt({
       name: 'clientLogo',
       title: 'Client / Brand Logo',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'The brand logo shown in the testimonial section (e.g. Spartan Fitness logo). Transparent PNG recommended.',
+      description: 'Testimonial brand logo (transparent PNG) — add Alt Text',
     }),
     defineField({
       name: 'heroStats',
@@ -111,17 +108,15 @@ export const story = defineType({
         {
           name: 'personPhoto',
           title: 'Person Photo',
-          type: 'image',
-          options: { hotspot: true },
-          description: 'Large portrait photo shown next to the quote (rounded corners card style)',
+          description: 'Portrait next to the quote — add Alt Text',
+          ...imageTypeWithAlt(),
         },
         { name: 'quote', title: 'Quote / Testimonial Text', type: 'text', rows: 4 },
         {
           name: 'signatureImage',
           title: 'Signature Image (optional)',
-          type: 'image',
-          options: { hotspot: true },
-          description: 'PNG with transparent background for the handwritten signature under the quote',
+          description: 'Handwritten signature PNG — add Alt Text',
+          ...imageTypeWithAlt(),
         },
         {
           name: 'stat',
@@ -155,8 +150,19 @@ export const story = defineType({
         {
           type: 'object',
           fields: [
-            { name: 'image', title: 'Product Image', type: 'image', options: { hotspot: true }, validation: (Rule) => Rule.required() },
-            { name: 'imageAlt', title: 'Image Alt Text', type: 'string' },
+            {
+              name: 'image',
+              title: 'Product Image',
+              validation: (Rule) => Rule.required(),
+              ...imageTypeWithAlt(),
+            },
+            {
+              name: 'imageAlt',
+              title: 'Image Alt Text (Legacy)',
+              type: 'string',
+              hidden: true,
+              description: 'Use Alt Text on the image field above instead',
+            },
             { name: 'productName', title: 'Product Name (e.g. Functional GHD Bench)', type: 'string' },
             { name: 'productDescription', title: 'Short Description (shown under name for large featured items only)', type: 'text', rows: 2 },
             {

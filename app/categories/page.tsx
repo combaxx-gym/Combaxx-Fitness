@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { SanityImageSource } from '@sanity/image-url'
 import CTA from '@/components/CTA'
 import { pageMetadata } from '@/lib/pageSeo'
@@ -23,6 +23,7 @@ type CategoryCard = {
   slug: string
   tagline: string | null
   imageUrl: string | null
+  imageAltText: string
   productCount: number
 }
 
@@ -74,6 +75,7 @@ async function getCategories(): Promise<CategoryCard[]> {
           slug: c.slug!.current!,
           tagline: c.tagline?.trim() || null,
           imageUrl,
+          imageAltText: imageAlt(c.image, c.name!),
           productCount: Math.max(0, c.productCount || 0),
         }
       })
@@ -128,7 +130,7 @@ export default async function CategoriesPage() {
                     {cat.imageUrl ? (
                       <Image
                         src={cat.imageUrl}
-                        alt={cat.name}
+                        alt={cat.imageAltText}
                         fill
                         className={styles.cardImg}
                         sizes="(max-width: 639px) 100vw, (max-width: 1100px) 50vw, 33vw"

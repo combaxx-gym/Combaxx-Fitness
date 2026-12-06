@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { PortableText, type PortableTextComponents } from 'next-sanity'
 import CTA from '@/components/CTA'
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { BlogPostDetail } from '@/types/blog'
 import { buildPageMetadata } from '@/lib/seo'
 import styles from '@/styles/pages/blog-post.module.css'
@@ -195,7 +195,13 @@ export default async function BlogPostDetailPage(props: {
       <section className={styles.hero} aria-label="Article hero">
         <div className={styles.container}>
           <div className={styles.heroCover}>
-            {coverImg && <img src={coverImg} alt="" aria-hidden="true" className={styles.heroCoverImg} />}
+            {coverImg && (
+              <img
+                src={coverImg}
+                alt={imageAlt(post.coverImage, post.title)}
+                className={styles.heroCoverImg}
+              />
+            )}
             <div className={styles.heroCoverOverlay} />
             <div className={styles.heroContent}>
               <div className={styles.heroLabelRow}>
@@ -213,7 +219,7 @@ export default async function BlogPostDetailPage(props: {
             <div className={styles.authorBlock}>
               <div className={styles.authorAvatar}>
                 {authorAvatarImg ? (
-                  <img src={authorAvatarImg} alt={displayAuthor} />
+                  <img src={authorAvatarImg} alt={imageAlt(post.authorPhoto, displayAuthor)} />
                 ) : (
                   avatarInitials
                 )}

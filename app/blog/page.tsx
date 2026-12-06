@@ -4,7 +4,7 @@ import BlogGrid from '@/components/BlogGrid'
 import CTA from '@/components/CTA'
 import styles from '@/styles/pages/blog.module.css'
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { BlogPostArchive } from '@/types/blog'
 import { pageMetadata } from '@/lib/pageSeo'
 
@@ -82,6 +82,7 @@ export default async function BlogPage() {
     date: formatDate(p.date),
     readingTime: p.readingTime || 5,
     imageUrl: p.coverImage ? urlFor(p.coverImage).width(900).quality(82).url() : null,
+    imageAlt: imageAlt(p.coverImage, p.title),
     isPlaceholder: false,
   }))
 
@@ -99,6 +100,7 @@ export default async function BlogPage() {
       date: '',
       readingTime: 5,
       imageUrl: null,
+      imageAlt: '',
       isPlaceholder: true,
     }))
   }
@@ -160,7 +162,10 @@ export default async function BlogPage() {
               <article className={styles.featuredCard}>
                 <div className={styles.featuredImageWrap}>
                   {featured.coverImage && (
-                    <img src={urlFor(featured.coverImage).width(1600).quality(85).url()} alt="" />
+                    <img
+                      src={urlFor(featured.coverImage).width(1600).quality(85).url()}
+                      alt={imageAlt(featured.coverImage, featured.title)}
+                    />
                   )}
                   <div className={styles.featuredImgOverlay} />
                 </div>

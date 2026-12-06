@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
+import { imageTypeWithAlt, imageWithAlt } from './altImage'
 
 export const product = defineType({
   name: 'product',
@@ -25,27 +26,19 @@ export const product = defineType({
       type: 'string',
       description: 'Unique product identifier, e.g. CE-2024-001',
     }),
-    defineField({
+    imageWithAlt({
       name: 'image',
       title: 'Main Image',
-      type: 'image',
-      options: { hotspot: true },
-      validation: (Rule) => Rule.required(),
+      description: 'Primary product photo — add Alt Text for SEO',
+      required: true,
     }),
     defineField({
       name: 'gallery',
       title: 'Gallery Images',
       type: 'array',
       options: { layout: 'grid' },
-      of: [
-        {
-          type: 'image',
-          options: { hotspot: true },
-          fields: [
-            { name: 'alt', title: 'Alt Text', type: 'string' },
-          ],
-        },
-      ],
+      description: 'Each gallery image has its own Alt Text field',
+      of: [imageTypeWithAlt()],
     }),
     defineField({
       name: 'model3D',
@@ -95,12 +88,10 @@ export const product = defineType({
         },
       ],
     }),
-    defineField({
+    imageWithAlt({
       name: 'featuresImage',
       title: 'Key Features Visual Image (PNG)',
-      type: 'image',
-      options: { hotspot: true },
-      description: 'Upload a large PNG image showing product features with callouts (for the second section)',
+      description: 'Large PNG with feature callouts — add Alt Text for SEO',
     }),
     defineField({
       name: 'specRows',
@@ -201,7 +192,11 @@ export const product = defineType({
           fields: [
             { name: 'name', title: 'Name', type: 'string', validation: (Rule) => Rule.required() },
             { name: 'description', title: 'Description', type: 'text' },
-            { name: 'image', title: 'Image', type: 'image', options: { hotspot: true } },
+            {
+              name: 'image',
+              title: 'Image',
+              ...imageTypeWithAlt(),
+            },
           ],
           preview: { select: { title: 'name', media: 'image' } },
         },

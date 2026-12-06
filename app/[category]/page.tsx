@@ -1,5 +1,5 @@
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -124,7 +124,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
           <div className={styles.heroBg}>
             <Image
               src={urlFor(heroImage).width(1920).height(800).url()}
-              alt={title}
+              alt={imageAlt(heroImage, title)}
               fill
               className={styles.heroBgImage}
               priority
@@ -203,7 +203,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
                       <div className={styles.productImageWrap}>
                         <Image
                           src={urlFor(p.image).url()}
-                          alt={name}
+                          alt={imageAlt(p.image, name)}
                           fill
                           className={styles.productImage}
                           sizes="(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 25vw"

@@ -1,5 +1,5 @@
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
@@ -385,7 +385,7 @@ export default async function ProductPage(
               <div className={styles.visualFeaturesImageWrap}>
                 <img
                   src={urlFor(product.featuresImage).url()}
-                  alt={`${product.name} Key Features`}
+                  alt={imageAlt(product.featuresImage, `${product.name} Key Features`)}
                   className={styles.visualFeaturesImage}
                 />
               </div>

@@ -7,6 +7,7 @@
 import {visionTool} from '@sanity/vision'
 import {defineConfig} from 'sanity'
 import {structureTool, StructureBuilder} from 'sanity/structure'
+import {media} from 'sanity-plugin-media'
 import {apiVersion, dataset, projectId} from './sanity/env'
 import {schema} from './sanity/schemaTypes'
 
@@ -53,6 +54,8 @@ export default defineConfig({
   schema,
   plugins: [
     structureTool({ structure }),
+    // Media library: browse all images, edit alt text, search by filename/title
+    media(),
     visionTool({ defaultApiVersion: apiVersion }),
   ],
 })

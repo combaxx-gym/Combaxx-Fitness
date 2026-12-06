@@ -9,3 +9,12 @@ const builder = createImageUrlBuilder({ projectId: projectId || '', dataset: dat
 export const urlFor = (source: SanityImageSource) => {
   return builder.image(source)
 }
+
+/** Read Alt Text from a Sanity image object (schema field `alt`) */
+export function imageAlt(source: unknown, fallback = ''): string {
+  if (source && typeof source === 'object' && 'alt' in source) {
+    const value = (source as { alt?: unknown }).alt
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return fallback
+}

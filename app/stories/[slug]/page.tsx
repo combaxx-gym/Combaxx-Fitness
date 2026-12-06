@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import CTA from '@/components/CTA'
 import { client } from '@/sanity/lib/client'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { StoryDetail, StoryHeroStat, StoryProductItem } from '@/types/story'
 import { buildPageMetadata } from '@/lib/seo'
 import styles from '@/styles/pages/story.module.css'
@@ -171,7 +171,11 @@ export default async function StoryDetailPage(props: {
       <section className={styles.hero} aria-label={`${story.title} banner`}>
         <div className={styles.heroMedia}>
           {featuredImageUrl ? (
-            <img src={featuredImageUrl} alt="" className={styles.heroImg} aria-hidden />
+            <img
+              src={featuredImageUrl}
+              alt={imageAlt(story.featuredImage, story.title)}
+              className={styles.heroImg}
+            />
           ) : (
             <div className={styles.heroFallback} />
           )}
@@ -224,7 +228,11 @@ export default async function StoryDetailPage(props: {
           {(clientLogoUrl || story.title) && (
             <div className={styles.logoRow}>
               {clientLogoUrl ? (
-                <img src={clientLogoUrl} alt="" className={styles.clientLogo} />
+                <img
+                  src={clientLogoUrl}
+                  alt={imageAlt(story.clientLogo, story.title)}
+                  className={styles.clientLogo}
+                />
               ) : (
                 <span className={styles.logoMark}>
                   {story.title.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase()}
@@ -238,7 +246,7 @@ export default async function StoryDetailPage(props: {
               {personPhotoUrl ? (
                 <img
                   src={personPhotoUrl}
-                  alt={personName}
+                  alt={imageAlt(story.testimonial?.personPhoto, personName)}
                   className={styles.founderPhoto}
                 />
               ) : (
@@ -282,7 +290,7 @@ export default async function StoryDetailPage(props: {
                     <div className={styles.galleryFrame}>
                       <img
                         src={src}
-                        alt={item.imageAlt || item.productName || 'Installed equipment'}
+                        alt={imageAlt(item.image, item.imageAlt || item.productName || 'Installed equipment')}
                         className={styles.galleryImg}
                         loading="lazy"
                       />

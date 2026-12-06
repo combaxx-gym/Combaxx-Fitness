@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
+import { imageTypeWithAlt, imageWithAlt } from './altImage'
 
 export const post = defineType({
   name: 'post',
@@ -63,11 +64,10 @@ export const post = defineType({
       type: 'string',
       initialValue: 'Editorial',
     }),
-    defineField({
+    imageWithAlt({
       name: 'authorPhoto',
       title: 'Author Photo (optional)',
-      type: 'image',
-      options: { hotspot: true },
+      description: 'Author avatar — add Alt Text (e.g. author name)',
     }),
     defineField({
       name: 'date',
@@ -89,13 +89,12 @@ export const post = defineType({
       rows: 3,
       validation: (Rule) => Rule.max(260).warning('Keep under ~260 chars for archive cards & meta description'),
     }),
-    defineField({
+    imageWithAlt({
       name: 'coverImage',
       title: 'Cover Image',
-      type: 'image',
-      options: { hotspot: true },
-      validation: (Rule) => Rule.required(),
-      description: 'Used for archive cards AND the big hero at top of the single post detail page. 1200x630 or larger recommended.',
+      description:
+        'Archive card + post hero image (1200×630+). Add Alt Text for SEO.',
+      required: true,
     }),
     defineField({
       name: 'content',
@@ -135,14 +134,9 @@ export const post = defineType({
             ],
           },
         },
-        {
-          type: 'image',
-          options: { hotspot: true },
-          fields: [
-            { name: 'alt', title: 'Alt Text (accessibility)', type: 'string' },
-            { name: 'caption', title: 'Caption (shown under image)', type: 'string' },
-          ],
-        },
+        imageTypeWithAlt([
+          { name: 'caption', title: 'Caption (shown under image)', type: 'string' },
+        ]),
       ],
     }),
     defineField({

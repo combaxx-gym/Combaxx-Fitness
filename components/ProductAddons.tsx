@@ -2,7 +2,7 @@
 
 import Image from 'next/image'
 import { motion } from 'framer-motion'
-import { urlFor } from '@/sanity/lib/image'
+import { imageAlt, urlFor } from '@/sanity/lib/image'
 import { SanityImageSource } from '@sanity/image-url'
 import styles from '@/styles/components/ProductAddons.module.css'
 
@@ -48,7 +48,7 @@ export default function ProductAddons({ addons }: Props) {
               {addon.image ? (
                 <Image
                   src={urlFor(addon.image).width(400).height(400).url()}
-                  alt={addon.name}
+                  alt={imageAlt(addon.image, addon.name)}
                   fill
                   className={styles.image}
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

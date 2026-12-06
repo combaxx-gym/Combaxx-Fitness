@@ -16,6 +16,7 @@ interface BlogGridItem {
   date: string
   readingTime: number
   imageUrl?: string | null
+  imageAlt?: string
   isPlaceholder?: boolean
 }
 
@@ -89,7 +90,7 @@ export default function BlogGrid({ posts, categories, showPlaceholderHint, secti
                 <Link href={`/blog/${p.slug}`} className={styles.postLink} aria-label={`Read ${p.title}`}>
                   <div className={styles.postThumb}>
                     {p.imageUrl ? (
-                      <img src={p.imageUrl} alt="" loading="lazy" />
+                      <img src={p.imageUrl} alt={p.imageAlt || p.title} loading="lazy" />
                     ) : null}
                     <div className={styles.postThumbOverlay} />
                   </div>

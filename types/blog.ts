@@ -6,6 +6,7 @@ export type SanityImage = {
     _ref: string
     _type: 'reference'
   }
+  alt?: string
   [key: string]: unknown
 }
 
