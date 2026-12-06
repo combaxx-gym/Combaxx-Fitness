@@ -7,6 +7,7 @@ import type { SanityImageSource } from '@sanity/image-url'
 import CategoryFaqAccordion from '@/components/CategoryFaqAccordion'
 import CTA from '@/components/CTA'
 import { buildPageMetadata, type SeoFields } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import styles from '@/styles/pages/category.module.css'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -44,7 +45,7 @@ async function getCategoryData(slug: string) {
       faqs[]{question, answer},
       seo{
         metaTitle, metaDescription, ogTitle, ogDescription,
-        ogImage, keywords, canonicalPath, noIndex
+        ogImage, keywords, canonicalPath, noIndex, schemaMarkup
       },
       products[]->{
         _id, name, title, slug, image, description,
@@ -117,6 +118,7 @@ export default async function CategoryPage(props: { params: Promise<{ category: 
 
   return (
     <div className={styles.page}>
+      <JsonLd schema={cat?.seo?.schemaMarkup} />
 
       {/* ── Hero ── */}
       <section className={styles.hero} aria-label={`${title} category`}>

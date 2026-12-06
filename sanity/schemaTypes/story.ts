@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
-import { imageTypeWithAlt, imageWithAlt } from './altImage'
+import { imageWithAlt } from './altImage'
 
 export const story = defineType({
   name: 'story',
@@ -108,15 +108,15 @@ export const story = defineType({
         {
           name: 'personPhoto',
           title: 'Person Photo',
-          description: 'Portrait next to the quote — add Alt Text',
-          ...imageTypeWithAlt(),
+          type: 'altImage',
+          description: 'Portrait next to the quote — add Alt Text after upload',
         },
         { name: 'quote', title: 'Quote / Testimonial Text', type: 'text', rows: 4 },
         {
           name: 'signatureImage',
           title: 'Signature Image (optional)',
-          description: 'Handwritten signature PNG — add Alt Text',
-          ...imageTypeWithAlt(),
+          type: 'altImage',
+          description: 'Handwritten signature PNG — add Alt Text after upload',
         },
         {
           name: 'stat',
@@ -153,8 +153,8 @@ export const story = defineType({
             {
               name: 'image',
               title: 'Product Image',
+              type: 'altImage',
               validation: (Rule) => Rule.required(),
-              ...imageTypeWithAlt(),
             },
             {
               name: 'imageAlt',

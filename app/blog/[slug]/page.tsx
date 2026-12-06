@@ -6,6 +6,7 @@ import { client } from '@/sanity/lib/client'
 import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { BlogPostDetail } from '@/types/blog'
 import { buildPageMetadata } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import styles from '@/styles/pages/blog-post.module.css'
 
 const POST_FIELDS = `
@@ -27,7 +28,7 @@ const POST_FIELDS = `
   seoDescription,
   seo{
     metaTitle, metaDescription, ogTitle, ogDescription,
-    ogImage, keywords, canonicalPath, noIndex
+    ogImage, keywords, canonicalPath, noIndex, schemaMarkup
   }
 `
 
@@ -104,18 +105,23 @@ function formatDate(d?: string) {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+function BlogBodyImage({ value }: { value?: { alt?: string; caption?: string } }) {
+  const imgSrc = img(value)?.width(1200).quality(85).url()
+  if (!imgSrc) return null
+  return (
+    <figure>
+      <img src={imgSrc} alt={value?.alt || ''} loading="lazy" />
+      {value?.caption && <figcaption>{value.caption}</figcaption>}
+    </figure>
+  )
+}
+
 const portableTextComponents: PortableTextComponents = {
   types: {
-    image: ({ value }) => {
-      const imgSrc = img(value)?.width(1200).quality(85).url()
-      if (!imgSrc) return null
-      return (
-        <figure>
-          <img src={imgSrc} alt={value?.alt || ''} loading="lazy" />
-          {value?.caption && <figcaption>{value.caption}</figcaption>}
-        </figure>
-      )
-    },
+    // Legacy inline image blocks
+    image: BlogBodyImage,
+    // New registered schema type (Alt Text + Caption)
+    altImageWithCaption: BlogBodyImage,
   },
   marks: {
     link: ({ children, value }) => {
@@ -184,6 +190,8 @@ export default async function BlogPostDetailPage(props: {
 
   return (
     <div className={styles.page}>
+      <JsonLd schema={post.seo?.schemaMarkup} />
+
       {/* ===== BACK BAR ===== */}
       <div className={styles.backBar}>
         <div className={styles.container}>

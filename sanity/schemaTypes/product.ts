@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
-import { imageTypeWithAlt, imageWithAlt } from './altImage'
+import { imageWithAlt } from './altImage'
 
 export const product = defineType({
   name: 'product',
@@ -37,8 +37,8 @@ export const product = defineType({
       title: 'Gallery Images',
       type: 'array',
       options: { layout: 'grid' },
-      description: 'Each gallery image has its own Alt Text field',
-      of: [imageTypeWithAlt()],
+      description: 'Each gallery image has its own Alt Text field — open image to edit Alt Text',
+      of: [{ type: 'altImage' }],
     }),
     defineField({
       name: 'model3D',
@@ -195,7 +195,7 @@ export const product = defineType({
             {
               name: 'image',
               title: 'Image',
-              ...imageTypeWithAlt(),
+              type: 'altImage',
             },
           ],
           preview: { select: { title: 'name', media: 'image' } },

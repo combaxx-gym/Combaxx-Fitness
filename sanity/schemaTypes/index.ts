@@ -10,9 +10,12 @@ import { visitorLead } from './visitorLead'
 import { quoteRequest } from './quoteRequest'
 import { productDefaults } from './productDefaults'
 import { seo } from './seo'
+import { altImage, altImageWithCaption } from './altImage'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
+    altImage,
+    altImageWithCaption,
     seo,
     product,
     category,

@@ -1,6 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import { seoField } from './seo'
-import { imageTypeWithAlt, imageWithAlt } from './altImage'
+import { imageWithAlt } from './altImage'
 
 export const post = defineType({
   name: 'post',
@@ -134,9 +134,7 @@ export const post = defineType({
             ],
           },
         },
-        imageTypeWithAlt([
-          { name: 'caption', title: 'Caption (shown under image)', type: 'string' },
-        ]),
+        { type: 'altImageWithCaption' },
       ],
     }),
     defineField({

@@ -34,6 +34,7 @@ export type SeoFields = {
   keywords?: string[]
   canonicalPath?: string
   noIndex?: boolean
+  schemaMarkup?: string
 }
 
 export interface BlogPostDetail extends BlogPostArchive {

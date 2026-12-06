@@ -11,6 +11,8 @@ export type SeoFields = {
   keywords?: string[]
   canonicalPath?: string
   noIndex?: boolean
+  /** Raw JSON-LD pasted in Sanity Studio */
+  schemaMarkup?: string
 }
 
 type BuildSeoArgs = {

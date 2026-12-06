@@ -26,6 +26,7 @@ import {
 } from '@/lib/productPageDefaults'
 import { buildPageMetadata, type SeoFields } from '@/lib/seo'
 import { productPath } from '@/lib/productUrl'
+import JsonLd from '@/components/JsonLd'
 
 import styles from '@/styles/pages/product.module.css'
 
@@ -123,7 +124,7 @@ const PRODUCT_FIELDS = `
   additionalSections[]{title, content},
   seo{
     metaTitle, metaDescription, ogTitle, ogDescription,
-    ogImage, keywords, canonicalPath, noIndex
+    ogImage, keywords, canonicalPath, noIndex, schemaMarkup
   }
 `
 
@@ -315,6 +316,8 @@ export default async function ProductPage(
 
   return (
     <>
+      <JsonLd schema={product.seo?.schemaMarkup} />
+
       {/* Sticky Action Bar — client component, observes scroll */}
       {/* <StickyActionBar
         productId={product._id}

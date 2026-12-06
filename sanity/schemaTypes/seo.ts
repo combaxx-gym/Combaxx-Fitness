@@ -61,6 +61,27 @@ export const seo = defineType({
       initialValue: false,
       description: 'Turn on only if this page should NOT appear in search results.',
     }),
+    defineField({
+      name: 'schemaMarkup',
+      title: 'Schema Markup (JSON-LD)',
+      type: 'text',
+      rows: 14,
+      description:
+        'Paste Schema.org JSON-LD here (Product / Article / FAQ / BreadcrumbList, etc.). Injected as <script type="application/ld+json"> on this page. Paste raw JSON only — no <script> tags.',
+      validation: (Rule) =>
+        Rule.custom((value) => {
+          if (!value || !String(value).trim()) return true
+          try {
+            const parsed = JSON.parse(String(value))
+            if (typeof parsed !== 'object' || parsed === null) {
+              return 'Schema must be a JSON object or array'
+            }
+            return true
+          } catch {
+            return 'Invalid JSON — fix syntax (commas, quotes, brackets)'
+          }
+        }),
+    }),
   ],
 })
 

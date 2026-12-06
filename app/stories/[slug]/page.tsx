@@ -5,6 +5,7 @@ import { client } from '@/sanity/lib/client'
 import { imageAlt, urlFor } from '@/sanity/lib/image'
 import type { StoryDetail, StoryHeroStat, StoryProductItem } from '@/types/story'
 import { buildPageMetadata } from '@/lib/seo'
+import JsonLd from '@/components/JsonLd'
 import styles from '@/styles/pages/story.module.css'
 
 /** Keep CMS edits fresh on production without waiting for a full redeploy */
@@ -31,7 +32,7 @@ const STORY_FIELDS = `
   seoDescription,
   seo{
     metaTitle, metaDescription, ogTitle, ogDescription,
-    ogImage, keywords, canonicalPath, noIndex
+    ogImage, keywords, canonicalPath, noIndex, schemaMarkup
   }
 `
 
@@ -167,6 +168,8 @@ export default async function StoryDetailPage(props: {
 
   return (
     <div className={styles.page}>
+      <JsonLd schema={story.seo?.schemaMarkup} />
+
       {/* ── HERO (glass stats overlay) ── */}
       <section className={styles.hero} aria-label={`${story.title} banner`}>
         <div className={styles.heroMedia}>

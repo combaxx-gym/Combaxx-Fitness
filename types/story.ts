@@ -62,6 +62,7 @@ export interface StoryDetail extends StoryArchiveItem {
     keywords?: string[]
     canonicalPath?: string
     noIndex?: boolean
+    schemaMarkup?: string
   }
   seoTitle?: string
   seoDescription?: string
