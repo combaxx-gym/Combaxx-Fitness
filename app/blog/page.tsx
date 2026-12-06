@@ -8,12 +8,16 @@ import { urlFor } from '@/sanity/lib/image'
 import type { BlogPostArchive } from '@/types/blog'
 import { pageMetadata } from '@/lib/pageSeo'
 
-export const metadata: Metadata = pageMetadata({
-  title: 'Blog | Latest News, Tips & Industry Insights',
-  description:
-    'Latest stories, product news, gym design guides, maintenance tips, and industry insights from the Combaxx Fitness editorial team.',
-  path: '/blog',
-})
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: 'Blog | Latest News, Tips & Industry Insights',
+    description:
+      'Latest stories, product news, gym design guides, maintenance tips, and industry insights from the Combaxx Fitness editorial team.',
+    path: '/blog',
+  }),
+  // Force self-referencing apex canonical
+  alternates: { canonical: 'https://combaxxfitness.com/blog' },
+}
 
 export const BLOG_CATEGORIES = [
   'All',

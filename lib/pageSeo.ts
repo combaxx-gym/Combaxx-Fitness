@@ -8,7 +8,16 @@ export function getSiteUrl(): string {
   if (!raw || raw.includes('localhost') || raw.startsWith('http://')) {
     return FALLBACK_SITE
   }
-  return raw
+  // Always prefer apex host (no www) for canonicals / OG
+  try {
+    const u = new URL(raw)
+    if (u.hostname.startsWith('www.')) {
+      u.hostname = u.hostname.slice(4)
+    }
+    return u.origin
+  } catch {
+    return FALLBACK_SITE
+  }
 }
 
 export function getDefaultOgImageUrl(): string {

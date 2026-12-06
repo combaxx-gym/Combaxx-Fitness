@@ -20,6 +20,10 @@ Disallow: /sign-in
 Disallow: /sign-up
 Disallow: /profile
 
+# Static assets (fonts, build files, favicon) — not pages
+Disallow: /_next/static/
+Disallow: /favicon.ico
+
 # Internal search and duplicate-generating parameters
 Disallow: /search
 Disallow: /*?s=
