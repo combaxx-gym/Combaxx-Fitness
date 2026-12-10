@@ -127,7 +127,12 @@ export default function ContactPage() {
                 <ArrowRight className={`h-5 w-5 ${styles.arrowIcon}`} />
               </a>
 
-              <Link href="/shop" className={styles.contactCard}>
+              <a
+                href="https://maps.app.goo.gl/FWGYBRjjQ18MJ5hr6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.contactCard}
+              >
                 <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
                   <div className={styles.contactCardIcon}>
                     <MapPin className="h-5 w-5" />
@@ -138,7 +143,7 @@ export default function ContactPage() {
                   </div>
                 </div>
                 <ArrowRight className={`h-5 w-5 ${styles.arrowIcon}`} />
-              </Link>
+              </a>
             </div>
           </div>
 
@@ -194,6 +199,25 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+
+        <section className={styles.mapSection} aria-label="Showroom location">
+          <div className={styles.mapHead}>
+            <p className={styles.mapEyebrow}>Location</p>
+            <h2 className={styles.mapTitle}>Find our showroom</h2>
+          </div>
+          <div className={styles.mapFrame}>
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d221175.49523403327!2d68.6016572!3d29.9832488!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xe57323bfed1fa7f%3A0x73f9648c71662b46!2sCombaxx%20Fitness!5e0!3m2!1sen!2s!4v1796556238588!5m2!1sen!2s"
+              title="Combaxx Fitness showroom on Google Maps"
+              width="600"
+              height="450"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </section>
       </div>
     </div>
   )
