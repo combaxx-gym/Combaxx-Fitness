@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom'
 import Link from 'next/link'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { SignedIn, SignedOut, SignInButton, UserButton } from '@clerk/nextjs'
 import { client } from '@/sanity/lib/client'
 import { urlFor } from '@/sanity/lib/image'
 import type { SanityImageSource } from '@sanity/image-url'
@@ -161,7 +160,7 @@ export default function MegaMenu({ isOpen, onClose, onMouseEnter, onMouseLeave }
             onMouseLeave={onMouseLeave}
           >
             <div className={styles.container}>
-              {/* Mobile quick links + Login */}
+              {/* Mobile quick links */}
               <div className={styles.mobileBar}>
                 <nav className={styles.mobileNav} aria-label="Site links">
                   {MOBILE_LINKS.map(link => (
@@ -170,27 +169,6 @@ export default function MegaMenu({ isOpen, onClose, onMouseEnter, onMouseLeave }
                     </Link>
                   ))}
                 </nav>
-                <div className={styles.authBlock}>
-                  <SignedOut>
-                    <SignInButton mode="modal">
-                      <button type="button" className={styles.loginBtn} onClick={onClose}>
-                        Login
-                      </button>
-                    </SignInButton>
-                  </SignedOut>
-                  <SignedIn>
-                    <div className={styles.accountRow}>
-                      <span className={styles.accountLabel}>Account</span>
-                      <UserButton
-                        appearance={{
-                          elements: {
-                            avatarBox: 'w-8 h-8 ring-2 ring-white/20 hover:ring-[#FF3333] transition-all',
-                          },
-                        }}
-                      />
-                    </div>
-                  </SignedIn>
-                </div>
               </div>
 
               <div className={styles.heroImage}>
@@ -315,27 +293,6 @@ export default function MegaMenu({ isOpen, onClose, onMouseEnter, onMouseLeave }
                   </div>
                 </div>
                 <div className={styles.bottomCtaActions}>
-                  <div className={styles.desktopAuth}>
-                    <SignedOut>
-                      <SignInButton mode="modal">
-                        <button type="button" className={styles.loginBtn} onClick={onClose}>
-                          Login
-                        </button>
-                      </SignInButton>
-                    </SignedOut>
-                    <SignedIn>
-                      <div className={styles.accountRow}>
-                        <span className={styles.accountLabel}>Account</span>
-                        <UserButton
-                          appearance={{
-                            elements: {
-                              avatarBox: 'w-8 h-8 ring-2 ring-white/20 hover:ring-[#FF3333] transition-all',
-                            },
-                          }}
-                        />
-                      </div>
-                    </SignedIn>
-                  </div>
                   <Link href="/contact" className={styles.bottomCtaBtn} onClick={onClose}>
                     TALK TO SALES
                     <span className={styles.bottomCtaBtnArrow}>→</span>

@@ -4,8 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { Search, X, Menu, ClipboardList, User } from "lucide-react"
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs"
+import { Search, X, Menu, ClipboardList } from "lucide-react"
 import { urlFor } from "@/sanity/lib/image"
 import type { SanityImageSource } from "@sanity/image-url"
 import MegaMenu from "@/components/MegaMenu"
@@ -343,25 +342,6 @@ export default function Header() {
             <ClipboardList size={19} />
             {cartCount > 0 && <span className={styles.cartBadge}>{cartCount > 99 ? "99+" : cartCount}</span>}
           </button>
-
-          <div className={styles.desktopAuth}>
-            <SignedOut>
-              <SignInButton mode="modal">
-                <button type="button" className={styles.loginBtn} aria-label="Login">
-                  <User size={19} />
-                </button>
-              </SignInButton>
-            </SignedOut>
-            <SignedIn>
-              <UserButton
-                appearance={{
-                  elements: {
-                    avatarBox: "w-8 h-8 ring-2 ring-white/20 hover:ring-[#FF3333] transition-all",
-                  },
-                }}
-              />
-            </SignedIn>
-          </div>
 
           <button
             type="button"
