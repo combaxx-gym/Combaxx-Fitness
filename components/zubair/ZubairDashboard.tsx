@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, ExternalLink, LogOut, Search } from 'lucide-react'
+import { ChevronDown, Download, ExternalLink, FileSpreadsheet, LogOut, Search } from 'lucide-react'
+import { downloadProductsExcel, downloadProductsPdf } from '@/lib/zubairExport'
 import styles from '@/styles/pages/zubair.module.css'
 
 export type ZubairProductRow = {
@@ -35,6 +36,7 @@ export default function ZubairDashboard({
   const [query, setQuery] = useState('')
   const [seriesFilter, setSeriesFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('all')
+  const [selected, setSelected] = useState<Record<string, boolean>>({})
   const [drafts, setDrafts] = useState<Record<string, string>>(() => {
     const init: Record<string, string> = {}
     for (const p of products) init[p._id] = p.price == null ? '' : String(p.price)
@@ -60,6 +62,14 @@ export default function ZubairDashboard({
       return [p.name, p.sku, p.series, p.categories, p.path].join(' ').toLowerCase().includes(q)
     })
   }, [products, query, seriesFilter, categoryFilter])
+
+  const selectedIds = useMemo(
+    () => filtered.filter(p => selected[p._id]).map(p => p._id),
+    [filtered, selected],
+  )
+  const allFilteredSelected =
+    filtered.length > 0 && filtered.every(p => selected[p._id])
+  const someFilteredSelected = filtered.some(p => selected[p._id])
 
   const logout = async () => {
     await fetch('/api/zubair/logout', { method: 'POST' })
@@ -89,6 +99,69 @@ export default function ZubairDashboard({
       setMsg({ type: 'err', text: err instanceof Error ? err.message : 'Update failed' })
     } finally {
       setBusyId(null)
+    }
+  }
+
+  const toggleOne = (id: string) => {
+    setSelected(prev => ({ ...prev, [id]: !prev[id] }))
+  }
+
+  const toggleAllFiltered = () => {
+    setSelected(prev => {
+      const next = { ...prev }
+      const turnOn = !allFilteredSelected
+      for (const p of filtered) next[p._id] = turnOn
+      return next
+    })
+  }
+
+  const clearSelection = () => setSelected({})
+
+  const buildExportRows = () => {
+    const ids = new Set(selectedIds)
+    return filtered
+      .filter(p => ids.has(p._id))
+      .map(p => ({
+        name: p.name,
+        sku: p.sku,
+        series: p.series,
+        categories: p.categories,
+        price: (drafts[p._id] ?? '').trim() || '—',
+        url: p.url || p.path,
+        imageUrl: p.imageUrl || '',
+      }))
+  }
+
+  const stamp = () => {
+    const d = new Date()
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  }
+
+  const exportExcel = () => {
+    setMsg(null)
+    const rows = buildExportRows()
+    if (!rows.length) {
+      setMsg({ type: 'err', text: 'Select at least one product to download.' })
+      return
+    }
+    downloadProductsExcel(rows, `combaxx-price-list-${stamp()}`)
+    setMsg({ type: 'ok', text: `Excel downloaded (${rows.length} products).` })
+  }
+
+  const exportPdf = async () => {
+    setMsg(null)
+    const rows = buildExportRows()
+    if (!rows.length) {
+      setMsg({ type: 'err', text: 'Select at least one product to download.' })
+      return
+    }
+    try {
+      setMsg({ type: 'ok', text: 'Preparing PDF with images…' })
+      await downloadProductsPdf(rows, 'Combaxx Product Price List')
+      setMsg({ type: 'ok', text: `PDF print dialog opened (${rows.length} products).` })
+    } catch (err) {
+      setMsg({ type: 'err', text: err instanceof Error ? err.message : 'PDF failed' })
     }
   }
 
@@ -155,6 +228,39 @@ export default function ZubairDashboard({
         <p className={styles.count}>{filtered.length} products</p>
       </div>
 
+      <div className={styles.exportBar}>
+        <p className={styles.exportCount}>
+          {selectedIds.length > 0
+            ? `${selectedIds.length} selected`
+            : 'Select products to download'}
+        </p>
+        <div className={styles.exportActions}>
+          {someFilteredSelected && (
+            <button type="button" className={styles.ghostBtn} onClick={clearSelection}>
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            className={styles.exportBtn}
+            onClick={exportExcel}
+            disabled={selectedIds.length === 0}
+          >
+            <FileSpreadsheet size={16} />
+            Excel
+          </button>
+          <button
+            type="button"
+            className={styles.exportBtn}
+            onClick={exportPdf}
+            disabled={selectedIds.length === 0}
+          >
+            <Download size={16} />
+            PDF
+          </button>
+        </div>
+      </div>
+
       {msg && (
         <p className={msg.type === 'ok' ? styles.okMsg : styles.error} role="status">
           {msg.text}
@@ -165,6 +271,18 @@ export default function ZubairDashboard({
         <table className={styles.table}>
           <thead>
             <tr>
+              <th className={styles.checkCol}>
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={allFilteredSelected}
+                  ref={el => {
+                    if (el) el.indeterminate = someFilteredSelected && !allFilteredSelected
+                  }}
+                  onChange={toggleAllFiltered}
+                  aria-label="Select all filtered products"
+                />
+              </th>
               <th>Product</th>
               <th>Series</th>
               <th>Categories</th>
@@ -175,8 +293,18 @@ export default function ZubairDashboard({
           <tbody>
             {filtered.map(p => {
               const dirty = (drafts[p._id] ?? '') !== (saved[p._id] == null ? '' : String(saved[p._id]))
+              const isChecked = Boolean(selected[p._id])
               return (
-                <tr key={p._id}>
+                <tr key={p._id} className={isChecked ? styles.rowSelected : undefined}>
+                  <td className={styles.checkCol}>
+                    <input
+                      type="checkbox"
+                      className={styles.checkbox}
+                      checked={isChecked}
+                      onChange={() => toggleOne(p._id)}
+                      aria-label={`Select ${p.name}`}
+                    />
+                  </td>
                   <td>
                     <div className={styles.productCell}>
                       <div className={styles.thumb}>
@@ -228,7 +356,7 @@ export default function ZubairDashboard({
             })}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={5} className={styles.empty}>No products found.</td>
+                <td colSpan={6} className={styles.empty}>No products found.</td>
               </tr>
             )}
           </tbody>
