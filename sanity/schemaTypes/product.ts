@@ -48,12 +48,6 @@ export const product = defineType({
       description: 'Upload a GLB or GLTF file to enable interactive 3D view',
     }),
     defineField({
-      name: 'price',
-      title: 'Price',
-      type: 'number',
-      description: 'Managed mainly from /pricing-dashboard',
-    }),
-    defineField({
       name: 'description',
       title: 'Description',
       type: 'text',

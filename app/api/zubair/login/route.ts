@@ -4,28 +4,11 @@ import {
   sessionCookieOptions,
   verifyDashboardCredentials,
 } from '@/lib/zubairAuth'
-
-const attempts = new Map<string, { count: number; resetAt: number }>()
-
-function rateLimited(ip: string) {
-  const now = Date.now()
-  const row = attempts.get(ip)
-  if (!row || row.resetAt < now) {
-    attempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 })
-    return false
-  }
-  row.count += 1
-  return row.count > 20
-}
+import { rateLimited } from '@/lib/formGuard'
 
 export async function POST(request: NextRequest) {
   try {
-    const ip =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers.get('x-real-ip') ||
-      'unknown'
-
-    if (rateLimited(ip)) {
+    if (rateLimited(request, 'login', 20, 15 * 60 * 1000)) {
       return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 })
     }
 

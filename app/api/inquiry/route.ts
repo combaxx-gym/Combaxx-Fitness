@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
+import { refuseSpam } from '@/lib/formGuard'
 
 export async function POST(request: NextRequest) {
+  const refused = refuseSpam(request)
+  if (refused) return refused
+
   try {
     const body = await request.json()
     const { name, email, phone, company, city, message, productName, productSku, productSlug, productId } = body

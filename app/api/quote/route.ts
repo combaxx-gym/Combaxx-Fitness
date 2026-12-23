@@ -1,7 +1,11 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
+import { refuseSpam } from '@/lib/formGuard'
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  const refused = refuseSpam(req)
+  if (refused) return refused
+
   try {
     const data = await req.json()
     const name = String(data.name || '').trim()

@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto'
 import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { PAKISTAN_CITIES } from '@/lib/pakistanCities'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
+import { refuseSpam } from '@/lib/formGuard'
 
 interface IncomingItem {
   _id?: string
@@ -16,6 +17,9 @@ interface IncomingItem {
 const str = (v: unknown, max = 500) => String(v ?? '').trim().slice(0, max)
 
 export async function POST(request: NextRequest) {
+  const refused = refuseSpam(request)
+  if (refused) return refused
+
   try {
     const body = await request.json()
     const items: IncomingItem[] = Array.isArray(body.items) ? body.items.slice(0, 100) : []

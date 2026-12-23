@@ -18,6 +18,7 @@ const contentSecurityPolicy = [
     "https://www.google-analytics.com",
     "https://www.clarity.ms",
     "https://scripts.clarity.ms",
+    "https://www.gstatic.com", // 3D model decoder
     "https://*.clerk.accounts.dev",
     "https://*.clerk.com",
     "https://clerk.com",
@@ -33,19 +34,24 @@ const contentSecurityPolicy = [
     "https://www.googletagmanager.com",
     "https://www.google-analytics.com",
     "https://www.clarity.ms",
+    "https://*.google-analytics.com",
     "https://*.clarity.ms",
+    "https://c.bing.com", // Clarity
     "https://img.clerk.com",
     "https://*.clerk.com",
     "https://*.clerk.accounts.dev",
   ].join(" "),
   "font-src 'self' data:",
   [
-    "connect-src 'self'",
+    "connect-src 'self' blob: data:",
+    "https://ipapi.co", // country popup fallback
+    "https://www.gstatic.com",
     "https://*.sanity.io",
     "https://cdn.sanity.io",
     "https://www.googletagmanager.com",
-    "https://www.google-analytics.com",
-    "https://region1.google-analytics.com",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+    "https://c.bing.com",
     "https://*.clarity.ms",
     "https://www.clarity.ms",
     "https://*.clerk.accounts.dev",
@@ -57,6 +63,7 @@ const contentSecurityPolicy = [
   ].join(" "),
   [
     "frame-src 'self'",
+    "https://www.google.com", // contact page map
     "https://www.googletagmanager.com",
     "https://*.clerk.accounts.dev",
     "https://*.clerk.com",
@@ -69,10 +76,6 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const securityHeaders = [
-  {
-    key: "Content-Security-Policy",
-    value: contentSecurityPolicy.replace(/\s{2,}/g, " ").trim(),
-  },
   {
     key: "X-Content-Type-Options",
     value: "nosniff",
@@ -110,12 +113,17 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      {
+        // Sanity Studio loads its own scripts and sockets, so it gets no CSP
+        source: "/((?!studio).*)",
+        headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }],
+      },
     ];
   },
   async redirects() {
     return [
       {
-        source: "/products/:slug*",
+        source: "/products",
         destination: "/shop",
         permanent: true,
       },

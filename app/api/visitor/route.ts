@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { findCountry } from '@/lib/countries'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
+import { refuseSpam } from '@/lib/formGuard'
 
 export async function POST(request: NextRequest) {
+  const refused = refuseSpam(request)
+  if (refused) return refused
+
   try {
     const { countryCode, phone, detectedCountry, landingPage } = await request.json()
 

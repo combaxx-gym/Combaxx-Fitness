@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { client } from '@/sanity/lib/client'
+import { writeClient } from '@/sanity/lib/writeClient'
 import { urlFor } from '@/sanity/lib/image'
 import type { SanityImageSource } from '@sanity/image-url'
 import { getZubairSession } from '@/lib/zubairAuth'
@@ -49,18 +50,21 @@ function mergeCategoryNames(...groups: Array<CatRef[] | null | undefined>) {
 
 async function getProducts(): Promise<DashProduct[]> {
   try {
-    return await client.fetch(
+    // Prices are private documents, so this read needs the server token
+    return await writeClient.fetch(
       `*[_type == "product" && defined(slug.current)] | order(name asc) {
         _id,
         name,
         sku,
-        price,
+        "price": coalesce(*[_id == "private.price-" + ^._id][0].price, price),
         "slug": slug.current,
         image,
         "categories": categories[]->{ name, "slug": slug.current },
         "linkedCategories": *[_type == "category" && references(^._id)]{ name, "slug": slug.current },
         "primaryCategory": coalesce(categories[0]->slug.current, "shop")
-      }`
+      }`,
+      {},
+      { perspective: 'published' }
     )
   } catch (err) {
     console.error('[Zubair] products fetch failed:', err)

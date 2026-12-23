@@ -11,3 +11,6 @@ export const writeClient = createClient({
 
 /** Sanity hides IDs containing a dot from logged-out readers; the trailing dot makes it generate the rest. */
 export const PRIVATE_ID_PREFIX = 'private.'
+
+/** Product records are public, so each price lives in its own private document. */
+export const priceDocId = (productId: string) => `${PRIVATE_ID_PREFIX}price-${productId}`

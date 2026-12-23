@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { writeClient } from '@/sanity/lib/writeClient'
+import { priceDocId, writeClient } from '@/sanity/lib/writeClient'
 import { getZubairSession } from '@/lib/zubairAuth'
 
 export async function PATCH(request: NextRequest) {
@@ -15,7 +15,7 @@ export async function PATCH(request: NextRequest) {
 
     const body = await request.json()
     const productId = String(body.productId || '').trim()
-    if (!productId || productId.length > 128) {
+    if (!/^[\w-]{1,128}$/.test(productId)) {
       return NextResponse.json({ error: 'Product ID is required.' }, { status: 400 })
     }
 
@@ -30,11 +30,13 @@ export async function PATCH(request: NextRequest) {
       price = Math.round(n * 100) / 100
     }
 
+    const tx = writeClient.transaction().patch(productId, p => p.unset(['price']))
     if (price === null) {
-      await writeClient.patch(productId).unset(['price']).commit()
+      tx.delete(priceDocId(productId))
     } else {
-      await writeClient.patch(productId).set({ price }).commit()
+      tx.createOrReplace({ _id: priceDocId(productId), _type: 'productPrice', price })
     }
+    await tx.commit()
 
     return NextResponse.json({ ok: true, price })
   } catch (err) {
