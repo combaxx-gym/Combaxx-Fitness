@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { writeClient } from '@/sanity/lib/writeClient'
+import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { findCountry } from '@/lib/countries'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
 
@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
     const page = String(landingPage || '').slice(0, 300)
 
     await writeClient.create({
+      _id: PRIVATE_ID_PREFIX,
       _type: 'visitorLead',
       phone: phoneDisplay,
       country: country.name,

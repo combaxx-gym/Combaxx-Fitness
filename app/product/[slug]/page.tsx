@@ -1,4 +1,5 @@
 import { client } from '@/sanity/lib/client'
+import { writeClient } from '@/sanity/lib/writeClient'
 import { imageAlt, urlFor } from '@/sanity/lib/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -198,11 +199,13 @@ async function getRelatedProducts(currentId: string, categorySlug?: string): Pro
 }
 
 async function getApprovedReviews(productId: string): Promise<Review[]> {
-  return await client.fetch(
-    `*[_type == "review" && product._ref == $productId && approved == true] | order(submittedAt desc){
+  // Reviews hold emails, so they are private: read with the server token, never select email here
+  return await writeClient.fetch(
+    `*[_type == "review" && product._ref == $productId && approved == true && !(_id in path("drafts.**")) && !(_id in path("versions.**"))] | order(submittedAt desc){
       _id, name, rating, reviewText, approved, submittedAt
     }`,
-    { productId }
+    { productId },
+    { perspective: 'raw' }
   )
 }
 

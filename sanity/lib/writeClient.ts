@@ -8,3 +8,6 @@ export const writeClient = createClient({
   useCdn: false,
   token: process.env.SANITY_WRITE_TOKEN,
 })
+
+/** Sanity hides IDs containing a dot from logged-out readers; the trailing dot makes it generate the rest. */
+export const PRIVATE_ID_PREFIX = 'private.'

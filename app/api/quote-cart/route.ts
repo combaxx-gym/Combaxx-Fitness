@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
-import { writeClient } from '@/sanity/lib/writeClient'
+import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { PAKISTAN_CITIES } from '@/lib/pakistanCities'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
 
@@ -66,6 +66,7 @@ export async function POST(request: NextRequest) {
     const totalQty = quoteItems.reduce((sum, i) => sum + i.qty, 0)
 
     await writeClient.create({
+      _id: PRIVATE_ID_PREFIX,
       _type: 'quoteRequest',
       fullName,
       email,

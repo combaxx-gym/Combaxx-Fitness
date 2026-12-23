@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { writeClient } from '@/sanity/lib/writeClient'
+import { PRIVATE_ID_PREFIX, writeClient } from '@/sanity/lib/writeClient'
 import { notifyFormSubmission } from '@/lib/notifyEmail'
 
 export async function POST(request: NextRequest) {
@@ -29,6 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     const doc = {
+      _id: PRIVATE_ID_PREFIX,
       _type: 'inquiry' as const,
       fullName: name,
       email,
